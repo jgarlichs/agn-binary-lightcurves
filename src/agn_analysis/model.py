@@ -54,7 +54,7 @@ class AGNLC:
         self.dy = np.asarray(magerr, dtype=float)
         self.oid = oid
 
-        # assure correct data points
+        # ensure correct data points
         if not (t_mjd.shape == self.y.shape == self.dy.shape):
             raise ValueError("time, mag and magerr must be same shape.")
         if t_mjd.ndim != 1 or len(t_mjd) < 5:
