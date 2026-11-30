@@ -63,4 +63,4 @@ def load_lc(path: Path, time_col: str, mag_col: str, err_col: str, filtercode: s
         "clipping": {"window": window, "threshold": threshold, "min_neighbours": min_neighbours, "removed_points": int((~keep).sum())} if mask_outliers else None,
     }
 
-    return AGNLC(oid, df[time_col].to_numpy(), df[mag_col].to_numpy(), df[err_col].to_numpy(), filter_settings)
+    return AGNLC(path.stem, df[time_col].to_numpy(), df[mag_col].to_numpy(), df[err_col].to_numpy(), filter_settings)

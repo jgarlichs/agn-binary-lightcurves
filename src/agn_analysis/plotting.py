@@ -55,7 +55,7 @@ def plot_fitted_model(lc: AGNLC, result, n_grid=500, show=True):
     ax_top.invert_yaxis()
     ax_bot.set_xlabel("Years since first observation")
     ax_top.set_ylabel("Magnitude")
-    ax_top.set_title(f"AGN {lc.oid} - {model}")
+    ax_top.set_title(f"AGN {lc.name} - {model}")
     ax_top.legend()
     fig.tight_layout()
     fig.savefig(outdir / f"{model}_fitted_lc.png")

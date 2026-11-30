@@ -37,7 +37,7 @@ for lcdata in files:
     for model in MODELS:
         result_file = get_result_path(lc, SEED) / f"{model}_results.json"
         if not OVERWRITE and result_file.exists():
-            print(f"Skipping {lc.oid} / {model}: already fitted.")
+            print(f"Skipping {lc.name} / {model}: already fitted.")
             continue
 
         print(f"Fitting {model}-model to LC data:")

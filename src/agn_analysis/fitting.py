@@ -58,6 +58,7 @@ def fit_model(lc: AGNLC, model: str, nlive: int, maxbatch: int, seed: int, print
     }
 
     model_result = {
+        "name": lc.name,
         "model": model,
         "lnZ": float(result.logz[-1]),
         "lnZ_err": float(result.logzerr[-1]),
@@ -98,4 +99,4 @@ def read_result_json(lc: AGNLC, model: str, seed: int):
     return result
 
 def get_result_path(lc: AGNLC, seed: int) -> Path:
-    return Path(PROJECT_ROOT.parent / "data" / "results" / str(lc.oid) / f"{lc.filter_settings["filtercode"]}" / f"seed{seed}")
+    return Path(PROJECT_ROOT.parent / "data" / "results" / lc.name / f"{lc.filter_settings["filtercode"]}" / f"seed{seed}")

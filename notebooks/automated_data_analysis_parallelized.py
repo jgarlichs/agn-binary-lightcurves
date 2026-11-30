@@ -42,7 +42,7 @@ def run_fit(path: Path, model: str) -> dict:
     summary = {"target": path.stem, "model": model}
     try:
         lc = load_lc(path, "mjd", "mag", "magerr", BAND)
-        summary.update(oid=int(lc.oid), n=lc.n)
+        summary.update(oid=int(lc.filter_settings["oid"]), n=lc.n)
 
         result_file = get_result_path(lc, SEED) / f"{model}_results.json"
         if not OVERWRITE and result_file.exists():

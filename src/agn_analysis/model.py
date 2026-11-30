@@ -48,11 +48,11 @@ def theta_names(model: str):
     return names
 
 class AGNLC:
-    def __init__(self, oid: int, t_mjd: np.ndarray, mag: np.ndarray, magerr: np.ndarray, filter_settings: dict | None = None):
+    def __init__(self, name: str, t_mjd: np.ndarray, mag: np.ndarray, magerr: np.ndarray, filter_settings: dict | None = None):
         t_mjd = np.asarray(t_mjd, dtype=float)
         self.y = np.asarray(mag, dtype=float)
         self.dy = np.asarray(magerr, dtype=float)
-        self.oid = oid
+        self.name = name
 
         # ensure correct data points
         if not (t_mjd.shape == self.y.shape == self.dy.shape):
