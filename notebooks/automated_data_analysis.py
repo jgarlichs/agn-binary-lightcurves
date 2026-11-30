@@ -15,7 +15,7 @@ from agn_analysis.fitting import fit_model, get_result_path
 from agn_analysis.plotting import plot_corner, plot_fitted_model
 
 OBJECTS = ["QNZ3:54"] # list of objects to analyse (None if all)
-LIGHTCURVE_PATH = SCRIPT_DIR.parent / "data" / "lightcurves"
+LIGHTCURVE_PATH = SCRIPT_DIR.parent / "data" / "lightcurves" / "ztf"
 RESULTS_PATH = SCRIPT_DIR.parent / "data" / "results"
 
 MODELS = ["red", "red_qpo_sine"] # list of models used

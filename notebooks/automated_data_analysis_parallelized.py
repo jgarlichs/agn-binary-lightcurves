@@ -18,7 +18,7 @@ from agn_analysis.fitting import fit_model, get_result_path
 from agn_analysis.plotting import plot_corner, plot_fitted_model
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-LIGHTCURVE_PATH = SCRIPT_DIR.parent / "data" / "lightcurves"
+LIGHTCURVE_PATH = SCRIPT_DIR.parent / "data" / "lightcurves" / "ztf"
 RESULTS_PATH = SCRIPT_DIR.parent / "data" / "results"
 
 OBJECTS = None  # list of objects to analyse (None if all)

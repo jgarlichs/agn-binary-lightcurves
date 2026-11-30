@@ -60,7 +60,7 @@ def plot_fitted_model(lc: AGNLC, result, n_grid=500, show=True):
     fig.tight_layout()
     fig.savefig(outdir / f"{model}_fitted_lc.png")
     if show:
-        fig.show()
+        plt.show()
     else:
         plt.close(fig)
 
