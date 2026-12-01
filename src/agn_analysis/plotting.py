@@ -106,3 +106,81 @@ def plot_corner(lc: AGNLC, model: str, seed: int, show=True):
         plt.show()
     else:
         plt.close(fig)
+
+# example kernels for the presentation: (title, model, parameters); tau0, Tq, T0 in years, A in mag
+KERNEL_EXAMPLES = [
+    (r"Red noise, $\gamma = 0.5$", "red", {"tau0": 1.0, "gamma": 0.5}),
+    (r"DRW, $\gamma = 1$", "drw", {"tau0": 1.0}),
+    (r"Red noise, $\gamma = 1.9$", "red", {"tau0": 1.0, "gamma": 1.9}),
+    (r"Red noise $\times$ QPO", "red_qpo", {"tau0": 3.0, "gamma": 1.0, "Tq": 2.0}),
+    (r"DRW + sine", "drw_sine", {"tau0": 1.0, "A": 0.2, "T0": 3.0, "phi": 0.0}),
+]
+DRAW_COLORS = ["#1f77b4", "#e66101", "#5e3c99"]   # colour-blind safe
+INK = "#243344"
+
+
+def kernel_example_params(values: dict, rms: float) -> dict:
+    """Parameter dict for red_noise_kernel / mean_function, scaled so that k(0) = rms^2."""
+    p = dict(values)
+    tau0 = p.pop("tau0")
+    p["log_tau0"] = np.log(tau0)
+    p["log_sigmahat2"] = np.log(2 * rms**2 / tau0)   # k(0) = 1/2 sigmahat^2 tau0
+    return p
+
+
+def plot_kernel_examples(rms=0.2, tau_max=6.0, t_max=20.0, n_grid=500, n_draws=3, seed=1, jitter=1e-8, outfile=None, show=True):
+    """Top row: kernel k(tau). Bottom row: draws from the GP prior with this kernel (+ mean).
+    All columns use the same standard-normal vectors z, so the draws differ only by the kernel."""
+    tau = np.linspace(0, tau_max, n_grid)
+    t = np.linspace(0, t_max, n_grid)
+    lag = np.abs(t[:, None] - t[None, :])
+    z = np.random.default_rng(seed).standard_normal((n_grid, n_draws))
+
+    n_cols = len(KERNEL_EXAMPLES)
+    fig, axes = plt.subplots(2, n_cols, figsize=(3.0 * n_cols, 5.5), sharex="row", sharey="row")
+
+    for col, (title, model, values) in enumerate(KERNEL_EXAMPLES):
+        p = kernel_example_params(values, rms)
+        ax_k, ax_d = axes[0, col], axes[1, col]
+
+        # kernel
+        ax_k.plot(tau, red_noise_kernel(tau, p, model), color=INK, lw=2)
+        ax_k.axhline(0, color="grey", lw=0.8)
+        ax_k.set_title(title)
+
+        # draws f = L z with K = L L^T (small jitter on the diagonal for numerical stability)
+        K = red_noise_kernel(lag, p, model)
+        K[np.diag_indices_from(K)] += jitter * K[0, 0]
+        draws = np.linalg.cholesky(K) @ z
+        mean = mean_function(t, p, model, 0.0)
+        for k in range(n_draws):
+            ax_d.plot(t, mean + draws[:, k], color=DRAW_COLORS[k % len(DRAW_COLORS)], lw=1.2)
+
+        if "sine" in model:
+            ax_d.plot(t, mean, color=INK, lw=2, ls="--")
+            ax_k.text(0.95, 0.9, "kernel: DRW only\nsine is in the mean\n(dashed below)", transform=ax_k.transAxes, ha="right", va="top", fontsize=9)
+
+        info = [rf"$\tau_0 = {values['tau0']:g}$ yr"]
+        if "Tq" in values:
+            info.append(rf"$T_q = {values['Tq']:g}$ yr")
+        if "T0" in values:
+            info.append(rf"$T_0 = {values['T0']:g}$ yr, $A = {values['A']:g}$")
+        ax_d.set_title(", ".join(info), fontsize=10)
+
+        ax_k.set_xlabel(r"Lag $\tau$ [yr]")
+        ax_d.set_xlabel("Time [yr]")
+
+    axes[0, 0].set_ylabel(r"$k(\tau)$ [mag$^2$]")
+    axes[1, 0].set_ylabel(r"$\Delta m$ [mag]")
+    axes[1, 0].invert_yaxis()   # shared y: inverts the whole row (brighter is up)
+
+    fig.tight_layout()
+    if outfile is None:
+        outfile = PROJECT_ROOT.parent / "presentation" / "figures" / "kernel_examples.pdf"
+    Path(outfile).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(outfile)
+    if show:
+        plt.show()
+    else:
+        plt.close(fig)
+    return fig, axes
