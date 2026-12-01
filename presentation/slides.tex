@@ -164,8 +164,8 @@
   {\small\color{Muted}A periodic-looking light curve is not, by itself, evidence for a binary SMBH.}
 \end{frame}
 
-\section{Background}
-\sectiondivider{Background and Modeling}
+\section{Signal or Noise?}
+\sectiondivider{Signal or Noise?}
 
 \begin{frame}{Physical Background}
 
@@ -183,6 +183,42 @@
   {\scriptsize\color{Muted}Figure: Observed Light Curve of ... using ZTF data.}
     
 \end{frame}
+
+\section{The Data}
+\sectiondivider{The Data}
+
+\begin{frame}{Data and Bayesian workflow}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \textbf{Light-curve dataset}
+      \begin{itemize}
+        \item Survey: \emph{[e.g., ZTF]}
+        \item Sources: \emph{[AGN selection]}
+        \item Cadence and baseline: \emph{[values]}
+        \item Quality cuts and uncertainties
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \textbf{Inference pipeline}
+      \begin{enumerate}
+        \item Choose stochastic / periodic models
+        \item Construct the likelihood
+        \item Set priors and sample posteriors
+        \item Check convergence and predictive fit
+        \item Compare model evidences
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+  \vspace{0.18cm}
+  \begin{block}{Bayes' theorem and marginal likelihood}
+    \centering
+    \(\displaystyle p(\bm\theta\mid D,M)=\frac{p(D\mid\bm\theta,M)p(\bm\theta\mid M)}{Z_M},\qquad
+    Z_M=\int p(D\mid\bm\theta,M)p(\bm\theta\mid M)\,d\bm\theta\)
+  \end{block}
+\end{frame}
+
+\section{Bayesian Model Comparison}
+\sectiondivider{Bayesian Model Comparison}
 
 \begin{frame}{Bayesian Inference}
   Assuming stationary Gaussian noise, the likelihood function for a quasar light curve is
@@ -244,65 +280,9 @@
   \end{block}
 \end{frame}
 
-
-\section{Methods}
-\sectiondivider{Data \& Methods}
-
-\begin{frame}{Data and Bayesian workflow}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.49\textwidth}
-      \textbf{Light-curve dataset}
-      \begin{itemize}
-        \item Survey: \emph{[e.g., ZTF]}
-        \item Sources: \emph{[AGN selection]}
-        \item Cadence and baseline: \emph{[values]}
-        \item Quality cuts and uncertainties
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \textbf{Inference pipeline}
-      \begin{enumerate}
-        \item Choose stochastic / periodic models
-        \item Construct the likelihood
-        \item Set priors and sample posteriors
-        \item Check convergence and predictive fit
-        \item Compare model evidences
-      \end{enumerate}
-    \end{column}
-  \end{columns}
-  \vspace{0.18cm}
-  \begin{block}{Bayes' theorem and marginal likelihood}
-    \centering
-    \(\displaystyle p(\bm\theta\mid D,M)=\frac{p(D\mid\bm\theta,M)p(\bm\theta\mid M)}{Z_M},\qquad
-    Z_M=\int p(D\mid\bm\theta,M)p(\bm\theta\mid M)\,d\bm\theta\)
-  \end{block}
-\end{frame}
-
-\begin{frame}{Observed light curve and fitted variability model}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.66\textwidth}
-      \centering
-      \researchfigure{figures/data_model.pdf}{4.85cm}
-    \end{column}
-    \begin{column}{0.31\textwidth}
-      \textbf{What to highlight}
-      \begin{itemize}
-        \item Magnitude or flux and units
-        \item Cadence and measurement error
-        \item Posterior predictive interval
-        \item Correlated residuals
-      \end{itemize}
-    \end{column}
-  \end{columns}
-  \vspace{0.05cm}
-  {\scriptsize\color{Muted}Figure: replace with a vector PDF exported from Python / Matplotlib.}
-\end{frame}
-
-% ============================================================
-% 05. RESULTS
-% ============================================================
 \section{Results}
 \sectiondivider{Results}
+
 
 \begin{frame}{Posterior distributions of variability parameters}
   \begin{columns}[T,onlytextwidth]
