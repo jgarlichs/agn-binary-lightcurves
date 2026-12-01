@@ -5,11 +5,11 @@ import json
 import dynesty
 from dynesty.utils import resample_equal
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-from .model import AGNLC, PRIOR_RANGES, theta_names
+from .model import AGNLC
 
 
 def fit_model(lc: AGNLC, model: str, nlive: int, maxbatch: int, seed: int, print_progress: bool = True):
-    names = theta_names(model)
+    names = lc.theta_names(model)
 
     def transform(u):
         return lc.prior_transform(u, model)
@@ -58,6 +58,7 @@ def fit_model(lc: AGNLC, model: str, nlive: int, maxbatch: int, seed: int, print
     }
 
     model_result = {
+        "name": lc.name,
         "model": model,
         "lnZ": float(result.logz[-1]),
         "lnZ_err": float(result.logzerr[-1]),
@@ -71,7 +72,7 @@ def fit_model(lc: AGNLC, model: str, nlive: int, maxbatch: int, seed: int, print
             "nlive": int(nlive), "maxbatch": int(maxbatch), "seed": int(seed), "periodic": periodic, "bound": bound, "sample": sample, "nlive_batch": nlive_batch, "dlogz_init": dlogz_init, "wt_kwargs": wt_kwargs
         },
         "prior_ranges": {
-            name: [float(v) for v in (lc.prior_m if name == "m" else PRIOR_RANGES[name])]
+            name: [float(v) for v in lc.prior_ranges[name]]
             for name in names
         },
         "filter_settings": lc.filter_settings,
@@ -98,4 +99,6 @@ def read_result_json(lc: AGNLC, model: str, seed: int):
     return result
 
 def get_result_path(lc: AGNLC, seed: int) -> Path:
-    return Path(PROJECT_ROOT.parent / "data" / "results" / str(lc.oid) / f"{lc.filter_settings["filtercode"]}" / f"seed{seed}")
+    """data/results/<name>/<data sets>/seed<seed>"""
+    dataset_label = "+".join(lc.dataset_names)
+    return PROJECT_ROOT.parent / "data" / "results" / lc.name / dataset_label / f"seed{seed}"

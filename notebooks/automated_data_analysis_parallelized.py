@@ -18,7 +18,7 @@ from agn_analysis.fitting import fit_model, get_result_path
 from agn_analysis.plotting import plot_corner, plot_fitted_model
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-LIGHTCURVE_PATH = SCRIPT_DIR.parent / "data" / "lightcurves"
+LIGHTCURVE_PATH = SCRIPT_DIR.parent / "data" / "lightcurves" / "ztf"
 RESULTS_PATH = SCRIPT_DIR.parent / "data" / "results"
 
 OBJECTS = None  # list of objects to analyse (None if all)
@@ -30,7 +30,8 @@ BATCHES = 5
 SEED = 42
 
 OVERWRITE = True
-BAND = "zg"
+SURVEYS = ["ztf"]
+BANDS = ["zg"]
 N_WOKRERS = 10
 MAKE_PLOTS = True
 
@@ -41,8 +42,8 @@ def run_fit(path: Path, model: str) -> dict:
     start = time.perf_counter()
     summary = {"target": path.stem, "model": model}
     try:
-        lc = load_lc(path, "mjd", "mag", "magerr", BAND)
-        summary.update(oid=int(lc.oid), n=lc.n)
+        lc = load_lc(path.stem, SURVEYS, BANDS)
+        summary.update(datasets="+".join(lc.dataset_names), n=lc.n)
 
         result_file = get_result_path(lc, SEED) / f"{model}_results.json"
         if not OVERWRITE and result_file.exists():
@@ -62,7 +63,7 @@ def run_fit(path: Path, model: str) -> dict:
 def light_curve_size(path: Path) -> int:
     """Number of points after cleaning, used to start the longest fits first."""
     try:
-        return load_lc(path, "mjd", "mag", "magerr", BAND).n
+        return load_lc(path.stem, SURVEYS, BANDS).n
     except Exception:
         return 0
 
@@ -94,8 +95,9 @@ def main():
 
     summary = pd.DataFrame(summaries).sort_values(["target", "model"])
     RESULTS_PATH.mkdir(parents=True, exist_ok=True)
-    summary.to_csv(RESULTS_PATH / f"summary_{BAND}_{SEED}.csv", index=False)
-    print(f"Done. Summary written to {RESULTS_PATH / f'summary_{BAND}_{SEED}.csv'}")
+    summary_file = RESULTS_PATH / f"summary_{'+'.join(BANDS)}_seed{SEED}.csv"
+    summary.to_csv(summary_file, index=False)
+    print(f"Done. Summary written to {summary_file}")
 
 if __name__ == "__main__":
     main()

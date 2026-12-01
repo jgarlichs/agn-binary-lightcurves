@@ -14,8 +14,8 @@ from agn_analysis.data import load_lc
 from agn_analysis.fitting import fit_model, get_result_path
 from agn_analysis.plotting import plot_corner, plot_fitted_model
 
-OBJECTS = ["QNZ3:54"] # list of objects to analyse (None if all)
-LIGHTCURVE_PATH = SCRIPT_DIR.parent / "data" / "lightcurves"
+OBJECTS = ["QNZ3_54"] # list of objects to analyse (None if all)
+LIGHTCURVE_PATH = SCRIPT_DIR.parent / "data" / "lightcurves" / "ztf"
 RESULTS_PATH = SCRIPT_DIR.parent / "data" / "results"
 
 MODELS = ["red", "red_qpo_sine"] # list of models used
@@ -33,11 +33,11 @@ else:
     files = [p for oid in OBJECTS for p in LIGHTCURVE_PATH.glob(f"*{oid}*")]
 
 for lcdata in files:
-    lc = load_lc(SCRIPT_DIR.parent / "data" / lcdata, "mjd", "mag", "magerr", BAND)
+    lc = load_lc(lcdata.stem, ["ztf"], [BAND])
     for model in MODELS:
         result_file = get_result_path(lc, SEED) / f"{model}_results.json"
         if not OVERWRITE and result_file.exists():
-            print(f"Skipping {lc.oid} / {model}: already fitted.")
+            print(f"Skipping {lc.name} / {model}: already fitted.")
             continue
 
         print(f"Fitting {model}-model to LC data:")
