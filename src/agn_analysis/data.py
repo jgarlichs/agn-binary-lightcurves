@@ -15,7 +15,7 @@ def get_data_path(name: str, survey: str):
         raise FileNotFoundError(f"No {survey} light curve for {name}.")
     return path    
 
-def outlier_mask(t_days, y, dy, window=30.0, threshold=5.0, min_neighbours=5):
+def outlier_mask(t_days, y, dy, window=30.0, threshold=5.0, min_neighbours=5, min_ref=5):
     """
     Flag outliers relative to running median.
     """
@@ -28,7 +28,7 @@ def outlier_mask(t_days, y, dy, window=30.0, threshold=5.0, min_neighbours=5):
             local_median[i] = np.median(y[in_window])
         
     has_ref = np.isfinite(local_median)
-    if not has_ref.any():                   # no point has enough neighbours (sparse data): keep all
+    if has_ref.sum() < min_ref:                   # too few points with a reference for a robust scale
         return np.ones(n, dtype=bool)
     
     z = (y - local_median)/dy
@@ -36,6 +36,8 @@ def outlier_mask(t_days, y, dy, window=30.0, threshold=5.0, min_neighbours=5):
     z_ref = z[has_ref]
     centre = np.median(z_ref)
     mad = np.median(np.abs(z_ref - centre))
+    if mad == 0:
+        return np.ones(n, dtype=bool)
     z = (z - centre) / (1.4826 * mad)
 
     keep = np.ones(n, dtype=bool)
@@ -137,6 +139,81 @@ def read_gaia(name, band="G", drop_noisy=False, mask_outliers=True, window=30.0,
 
     dataset_name = f"gaia_{band}"
     return dataset_name, df, filter_settings_gaia
+
+def read_crts(name: str, band="V", drop_blended: bool = True, night_threshold: float = 5.0, mask_outliers=True, window=30.0, threshold=5.0, min_neighbours=5):
+    print(f"Reading CRTS data for {name}.")
+
+    if band not in ["V"]:
+        raise ValueError("Only band V is currently available.")
+
+    df = pd.read_csv(get_data_path(name, "crts"), dtype={"master_id": "string"})
+
+    time_col = "mjd"
+    mag_col = "mag"
+    err_col = "magerr"
+
+    master_ids = df["master_id"].unique()
+
+    if len(master_ids) != 1:
+        raise ValueError(f"Expected one CRTS source in the file of {name}, found {len(master_ids)}.")
+    master_id = str(master_ids[0])
+
+    # drop blend == 1
+    if drop_blended:
+        keep = df["blend"] == 0
+        print(f"\tRemoved {(~keep).sum()} blended points.")
+        df = df.loc[keep]
+        blended_removed = int((~keep).sum())
+
+    df = df[[time_col, mag_col, err_col]].apply(pd.to_numeric)
+    df = df.sort_values(time_col)
+    good = np.isfinite(df.to_numpy()).all(axis=1)
+    df = df.loc[good]
+    n_exposures = len(df)
+
+    # night label: a CSS night never crosses midnight UTC, so the integer part of the MJD identifies the night
+    df["night"] = np.floor(df["mjd"])
+
+    # intra-night clipping: drop single exposures far from the median of their night (only nights with >= 3 exposures)
+    night_median = df.groupby("night")["mag"].transform("median")
+    night_size = df.groupby("night")["mag"].transform("size")
+    outlier = (np.abs(df["mag"] - night_median) > night_threshold * df["magerr"]) & (night_size >= 3)
+    print(f"\tIntra-night clipping removed {outlier.sum()} of {len(df)} exposures.")
+    df = df.loc[~outlier]
+    night_removed = int(outlier.sum())
+
+    # one point per night: inverse-variance weighted mean (Foustoul et al. 2025, Eq. 2)
+    df["w"] = 1 / df["magerr"]**2
+    df["wm"] = df["w"] * df["mag"]
+    nightly = df.groupby("night").agg(mjd=("mjd", "mean"), w=("w", "sum"), wm=("wm", "sum"), n_exp=("mag", "size"))
+    nightly["mag"] = nightly["wm"] / nightly["w"]
+    nightly["magerr"] = 1 / np.sqrt(nightly["w"])
+    df = nightly.reset_index()[["mjd", "mag", "magerr"]]
+    n_nights = len(df)
+    print(f"\tBinned {int(nightly['n_exp'].sum())} exposures into {n_nights} nights.")
+
+    # running-median clipping on the nightly points (usually inactive for CRTS: too few neighbours)
+    if mask_outliers:
+        keep = outlier_mask(df["mjd"].to_numpy(), df["mag"].to_numpy(), df["magerr"].to_numpy(), window=window, threshold=threshold, min_neighbours=min_neighbours)
+        print(f"\tOutlier clipping removed {(~keep).sum()} of {len(keep)} nightly points.")
+        df = df.loc[keep]
+
+    print(f"\tLoaded {len(df)} nightly points of {name} using survey CRTS in band {band}.")
+
+    filter_settings_crts = {
+        "master_id": master_id,
+        "band": band,
+        "blended_removed": blended_removed if drop_blended else None,
+        "n_exposures": n_exposures,
+        "night_clipping": {"threshold": night_threshold, "removed_exposures": night_removed},
+        "binning": "nightly inverse-variance weighted mean",
+        "n_nights": n_nights,
+        "outlier_mask": mask_outliers,
+        "clipping": {"window": window, "threshold": threshold, "min_neighbours": min_neighbours, "removed_points": int((~keep).sum())} if mask_outliers else None,
+    }
+
+    dataset_name = f"crts_{band}"
+    return dataset_name, df, filter_settings_crts
     
 def combine(name, parts):
     """Join several data sets of on object into one AGNLC."""
@@ -172,7 +249,9 @@ def load_lc(name: str, surveys=("ztf",), bands=("zg",), mask_outliers: bool = Tr
             parts.append(read_ztf(name, filtercode=band, mask_outliers=mask_outliers, window=window, threshold=threshold, min_neighbours=min_neighbours))
         elif survey == "gaia_dr3":
             parts.append(read_gaia(name, band=band, drop_noisy=drop_noisy, mask_outliers=mask_outliers, window=window, threshold=threshold, min_neighbours=min_neighbours))
+        elif survey == "crts":
+            parts.append(read_crts(name, band=band, mask_outliers=mask_outliers, window=window, threshold=threshold, min_neighbours=min_neighbours))
         else:
-            raise ValueError(f"Unknown survey '{survey}'. Choose from 'ztf' and 'gaia_dr3'.")
+            raise ValueError(f"Unknown survey '{survey}'. Choose from 'ztf','gaia_dr3' and 'crts'.")
 
     return combine(name, parts)
