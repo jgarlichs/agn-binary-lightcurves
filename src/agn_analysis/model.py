@@ -28,11 +28,9 @@ def red_noise_kernel(tau: np.ndarray, p: dict, model: str):
         K *= np.cos(2 * np.pi * tau / p["Tq"])
     return K
 
-def mean_function(t: np.ndarray, p: dict, model: str, m=None):
+def mean_function(t: np.ndarray, p: dict, model: str, m: str):
     """Deterministic part of the model at times t: offset m ( + sine).
-    m is a scalar or one value per entry of t. Default: p["m"] (signle data set)."""
-    if m is None:
-        m = p["m"]
+    m is a scalar or one value per entry of t."""
     mean = np.zeros(len(t)) + m
     if "sine" in model:
         mean += p["A"] * np.sin(2 * np.pi * t / p["T0"] + p["phi"])
@@ -40,10 +38,8 @@ def mean_function(t: np.ndarray, p: dict, model: str, m=None):
     return mean
 
 def dataset_param_names(prefix: str, dataset_names) -> list:
-    """Names of parameter that exists once per data set.
-    One data set: ["m"]. Several: ["m_ztf_g", "m_gaia_G"] in the order of dataset_names."""
-    if len(dataset_names) == 1:
-        return [prefix]
+    """Names of parameter that exists once per data set, in the order of dataset_names.
+    Example: dataset_param_names("m", ("ztf_g", "gaia_G")) -> ["m_ztf_g", "m_gaia_G"]."""
     return [f"{prefix}_{name}" for name in dataset_names]
 
 def theta_names(model: str, dataset_names=("ztf_g",)):

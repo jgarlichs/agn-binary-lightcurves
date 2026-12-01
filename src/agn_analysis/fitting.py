@@ -99,4 +99,6 @@ def read_result_json(lc: AGNLC, model: str, seed: int):
     return result
 
 def get_result_path(lc: AGNLC, seed: int) -> Path:
-    return Path(PROJECT_ROOT.parent / "data" / "results" / lc.name / f"{lc.filter_settings["filtercode"]}" / f"seed{seed}")
+    """data/results/<name>/<data sets>/seed<seed>"""
+    dataset_label = "+".join(lc.dataset_names)
+    return PROJECT_ROOT.parent / "data" / "results" / lc.name / dataset_label / f"seed{seed}"

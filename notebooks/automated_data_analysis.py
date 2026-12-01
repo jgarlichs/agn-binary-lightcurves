@@ -33,7 +33,7 @@ else:
     files = [p for oid in OBJECTS for p in LIGHTCURVE_PATH.glob(f"*{oid}*")]
 
 for lcdata in files:
-    lc = load_lc(SCRIPT_DIR.parent / "data" / lcdata, "mjd", "mag", "magerr", BAND)
+    lc = load_lc(lcdata.stem, ["ztf"], [BAND])
     for model in MODELS:
         result_file = get_result_path(lc, SEED) / f"{model}_results.json"
         if not OVERWRITE and result_file.exists():
