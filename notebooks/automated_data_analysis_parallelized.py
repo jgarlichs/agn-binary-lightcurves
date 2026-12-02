@@ -1,5 +1,5 @@
 # data analysis loop for given binary candidates
-# lightcurve data needs to be downloaded in advance (see import_data.ipynb)
+# lightcurve data needs to be downloaded in advance (see import_data.ipynb, import_gaia.ipynb, import_crts.ipynb)
 
 import os
 
@@ -14,7 +14,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 import pandas as pd
 from agn_analysis.data import load_lc
-from agn_analysis.fitting import fit_model, get_result_path
+from agn_analysis.fitting import fit_model, get_result_path, read_result_json
 from agn_analysis.plotting import plot_corner, plot_fitted_model
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -23,49 +23,65 @@ RESULTS_PATH = SCRIPT_DIR.parent / "data" / "results"
 
 OBJECTS = None  # list of objects to analyse (None if all)
 
-MODELS = ["red", "red_qpo_sine"] # list of models used
+MODELS = ["red", "red_sine", "red_qpo"]  # list of models used
+
+# data combinations (surveys, bands) to fit; tuples so they can be part of a dict key
+# keep ZTF first (reference system) and the order ztf -> gaia_dr3 -> crts (sets the result folder name)
+CONFIGS = [
+    (("ztf",), ("zg",)),
+    (("ztf", "gaia_dr3"), ("zg", "G")),
+    (("ztf", "gaia_dr3", "crts"), ("zg", "G", "V")),
+]
 
 NLIVE = 500
 BATCHES = 5
 SEED = 42
 
-OVERWRITE = True
-SURVEYS = ["ztf"]
-BANDS = ["zg"]
-N_WOKRERS = 10
+OVERWRITE = False
+N_WOKRERS = 5
 MAKE_PLOTS = True
 
-def run_fit(path: Path, model: str) -> dict:
-    """ Load one lightcurve, fit one model, save results and plots.
+
+def config_label(surveys: tuple) -> str:
+    return "+".join(surveys)
+
+
+def run_fit(path: Path, model: str, surveys: tuple, bands: tuple) -> dict:
+    """ Load one lightcurve with one data combination, fit one model, save results and plots.
     Runs inside a worker process and returns a small summary dict."""
 
     start = time.perf_counter()
-    summary = {"target": path.stem, "model": model}
+    summary = {"target": path.stem, "config": config_label(surveys), "model": model}
     try:
-        lc = load_lc(path.stem, SURVEYS, BANDS)
+        lc = load_lc(path.stem, surveys, bands)
         summary.update(datasets="+".join(lc.dataset_names), n=lc.n)
 
         result_file = get_result_path(lc, SEED) / f"{model}_results.json"
         if not OVERWRITE and result_file.exists():
+            result = read_result_json(lc, model, SEED)      # existing fit: only read lnZ
             summary["status"] = "skipped"
         else:
             result = fit_model(lc, model, NLIVE, BATCHES, SEED, print_progress=False)
             if MAKE_PLOTS:
                 plot_fitted_model(lc, result, show=False)
                 plot_corner(lc, model, SEED, show=False)
-            summary.update(status="ok", lnZ=result["lnZ"], lnZ_err=result["lnZ_err"])
+            summary["status"] = "ok"
+        summary.update(lnZ=result["lnZ"], lnZ_err=result["lnZ_err"])
     except Exception:
         summary.update(status="failed", error=traceback.format_exc(limit=3))
 
     summary["minutes"] = round((time.perf_counter() - start) / 60, 2)
     return summary
 
-def light_curve_size(path: Path) -> int:
-    """Number of points after cleaning, used to start the longest fits first."""
+
+def light_curve_size(path: Path, surveys: tuple, bands: tuple):
+    """Number of points after cleaning, used to start the longest fits first.
+    None if one of the data sets does not exist for this object (e.g. no CRTS data)."""
     try:
-        return load_lc(path.stem, SURVEYS, BANDS).n
-    except Exception:
-        return 0
+        return load_lc(path.stem, surveys, bands).n
+    except FileNotFoundError:
+        return None
+
 
 def main():
     if OBJECTS is None:
@@ -75,27 +91,35 @@ def main():
     if not files:
         raise SystemExit(f"No lightcurves found in {LIGHTCURVE_PATH} for {OBJECTS}.")
 
-    # largest lc first
-    sizes = {f: light_curve_size(f) for f in files}
-    jobs = sorted(((f, m) for f in files for m in MODELS),
-                  key=lambda job: sizes[job[0]], reverse=True)
+    # size of every (object, config); None if a data set is missing
+    sizes = {(f, config): light_curve_size(f, *config) for f in files for config in CONFIGS}
+    for (f, (surveys, _)), size in sizes.items():
+        if size is None:
+            print(f"Skipping {f.stem} with {config_label(surveys)}: data set missing.")
+
+    # one job per (object, config, model), largest lc first
+    jobs = [(f, config, m) for (f, config), size in sizes.items() if size is not None for m in MODELS]
+    jobs.sort(key=lambda job: sizes[(job[0], job[1])], reverse=True)
 
     print(f"Running {len(jobs)} fits on {N_WOKRERS} workers.")
 
     summaries = []
     with ProcessPoolExecutor(max_workers=N_WOKRERS) as pool:
-        futures = [pool.submit(run_fit, f, m) for f, m in jobs]
+        futures = [pool.submit(run_fit, f, m, *config) for f, config, m in jobs]
         for k, fut in enumerate(as_completed(futures), start=1):
             s = fut.result()
             summaries.append(s)
-            info = f"lnZ = {s['lnZ']:.2f} ± {s['lnZ_err']:.2f}" if s["status"] == "ok" else s["status"]
-            print(f"[{k}/{len(jobs)}] {s['target']} / {s['model']}: {info} ({s['minutes']} min)")
+            if s["status"] == "failed":
+                info = "failed"
+            else:
+                info = f"{s['status']}, lnZ = {s['lnZ']:.2f} ± {s['lnZ_err']:.2f}"
+            print(f"[{k}/{len(jobs)}] {s['target']} / {s['config']} / {s['model']}: {info} ({s['minutes']} min)")
             if s["status"] == "failed":
                 print(s["error"])
 
-    summary = pd.DataFrame(summaries).sort_values(["target", "model"])
+    summary = pd.DataFrame(summaries).sort_values(["target", "config", "model"])
     RESULTS_PATH.mkdir(parents=True, exist_ok=True)
-    summary_file = RESULTS_PATH / f"summary_{'+'.join(BANDS)}_seed{SEED}.csv"
+    summary_file = RESULTS_PATH / f"summary_seed{SEED}.csv"
     summary.to_csv(summary_file, index=False)
     print(f"Done. Summary written to {summary_file}")
 

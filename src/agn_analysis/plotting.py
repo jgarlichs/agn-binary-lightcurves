@@ -10,6 +10,8 @@ STYLE_PATH = PROJECT_ROOT.parent / "src" / "light.mplstyle"
 plt.style.use(STYLE_PATH)
 from .model import AGNLC, red_noise_kernel, mean_function, dataset_param_names
 from .fitting import get_result_path
+from astropy.timeseries import LombScargle
+from matplotlib.ticker import NullFormatter, LogLocator, FormatStrFormatter
 
 def plot_fitted_model(lc: AGNLC, result, n_grid=500, show=True):
     model = result["model"]
@@ -184,3 +186,154 @@ def plot_kernel_examples(rms=0.2, tau_max=6.0, t_max=20.0, n_grid=500, n_draws=3
     else:
         plt.close(fig)
     return fig, axes
+
+def center_per_dataset(lc: AGNLC, y: np.ndarray) -> np.ndarray:
+    """Subtract the median of each data set (along the last axis), so that only the variability is left."""
+    y = np.array(y, dtype=float, copy=True)
+    for k in range(len(lc.dataset_names)):
+        sel = lc.dataset_idx == k
+        y[..., sel] -= np.median(y[..., sel], axis=-1, keepdims=True)
+    return y
+
+def running_median(y: np.ndarray, window: int) -> np.ndarray:
+    """Running median over `window` neighbouring points (edges padded with the edge value)."""
+    half = window // 2
+    padded = np.pad(y, half, mode="edge")
+    return np.median(np.lib.stride_tricks.sliding_window_view(padded, 2 * half + 1), axis=1)
+
+def prior_params(lc: AGNLC, model: str, n: int, seed: int) -> list:
+    """n parameter dicts drawn from the prior."""
+    rng = np.random.default_rng(seed)
+    names = lc.theta_names(model)
+    return [dict(zip(names, lc.prior_transform(rng.uniform(size=len(names)), model))) for _ in range(n)]
+
+
+def posterior_params(lc: AGNLC, model: str, n: int, seed: int, result_seed: int = 42) -> list:
+    """n parameter dicts drawn (with replacement) from the saved posterior samples of a fit."""
+    posterior = pd.read_csv(get_result_path(lc, result_seed) / f"{model}_posterior.csv")
+    rows = np.random.default_rng(seed).choice(len(posterior), n, replace=True)
+    return posterior.iloc[rows].to_dict("records")
+
+
+def predictive_draws(lc: AGNLC, model: str, params: list, seed: int) -> np.ndarray:
+    """One simulated data set per parameter dict, at the observation times of lc and incl. white noise.
+    The offsets m are left out (deviations from the mean magnitude). Shape (len(params), lc.n)."""
+    rng = np.random.default_rng(seed)
+    draws = np.empty((len(params), lc.n))
+    for i, p in enumerate(params):
+        C = lc.covariance(p, model)                    # red noise (x QPO) + white noise (nu sigma)^2
+        mean = mean_function(lc.t, p, model, 0.0)      # sine only (zero for models without sine)
+        draws[i] = mean + np.linalg.cholesky(C) @ rng.standard_normal(lc.n)
+    return draws
+
+
+def curve_draws(lc: AGNLC, model: str, params: list, seed: int, n_grid: int = 400, jitter: float = 1e-8):
+    """Smooth light curves on a regular time grid (red noise (x QPO) + sine, no white noise), one per parameter dict.
+    Each curve is shifted to median 0. Returns (t_grid, curves)."""
+    rng = np.random.default_rng(seed)
+    t_grid = np.linspace(lc.t.min(), lc.t.max(), n_grid)
+    lag = np.abs(t_grid[:, None] - t_grid[None, :])
+    curves = np.empty((len(params), n_grid))
+    for i, p in enumerate(params):
+        K = red_noise_kernel(lag, p, model)
+        K[np.diag_indices_from(K)] += jitter * K[0, 0]          # numerical stability for smooth kernels
+        f = mean_function(t_grid, p, model, 0.0) + np.linalg.cholesky(K) @ rng.standard_normal(n_grid)
+        curves[i] = f - np.median(f)
+    return t_grid, curves
+
+
+def hist_vs_data(ax, sim: np.ndarray, obs: float, xlabel: str, title: str, log: bool = False) -> float:
+    """Histogram of a test statistic over the simulations, with the data value marked.
+    Returns the fraction of simulations with a value >= the data (predictive p-value)."""
+    bins = np.logspace(np.log10(sim.min()), np.log10(sim.max()), 40) if log else 40
+    ax.hist(sim, bins=bins, color="#a9b8c7")
+    ax.axvline(obs, color=INK, lw=2.5)
+    ax.text(obs, 0.97, " data", transform=ax.get_xaxis_transform(), va="top", color=INK,
+            bbox=dict(facecolor="white", edgecolor="none", alpha=0.8, pad=1))
+    if log:
+        ax.set_xscale("log")
+        ax.xaxis.set_major_locator(LogLocator(base=10, subs=(1.0, 3.0)))   # ticks at 0.01, 0.03, 0.1, 0.3, 1, ...
+        ax.xaxis.set_major_formatter(FormatStrFormatter("%g"))
+        ax.xaxis.set_minor_formatter(NullFormatter())
+    frac = float((sim >= obs).mean())
+    ax.set_title(f"{title}\n{frac:.0%} of simulations reach the data", fontsize=10)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel("Simulations")
+    return frac
+
+
+def plot_predictive(lc: AGNLC, model="red", kind="posterior", n_sim=2000, n_examples=2, smooth=15, seed=1,
+                    result_seed=42, period_range=(0.3, 10.0), outfile=None, show=True):
+    """Prior (kind="prior") or posterior (kind="posterior") predictive check.
+    Left: the data on top of the range of data sets simulated from the model (real times, incl. noise),
+          plus a few typical smooth light curves (without measurement noise).
+    Right: two test statistics of every simulated data set vs. the data:
+           scatter (std) and the highest Lomb-Scargle peak for periods in period_range [yr]."""
+    if kind == "prior":
+        params = prior_params(lc, model, n_sim, seed)
+    elif kind == "posterior":
+        params = posterior_params(lc, model, n_sim, seed, result_seed)
+    else:
+        raise ValueError("kind must be 'prior' or 'posterior'.")
+
+    dm_obs = center_per_dataset(lc, lc.y)
+    sims = center_per_dataset(lc, predictive_draws(lc, model, params, seed + 1))
+
+    # test statistics: scatter and highest periodogram peak
+    freq = np.linspace(1 / period_range[1], 1 / period_range[0], 2000)
+    power_obs = LombScargle(lc.t, dm_obs, lc.dy).power(freq)
+    peak_obs, period_obs = power_obs.max(), 1 / freq[np.argmax(power_obs)]
+    peak_sim = np.array([LombScargle(lc.t, s, lc.dy).power(freq).max() for s in sims])
+    std_obs, std_sim = dm_obs.std(), sims.std(axis=1)
+
+    # typical example curves: random picks among the middle 50% in scatter
+    t_grid, curves = curve_draws(lc, model, params[:400], seed + 2)
+    s = curves.std(axis=1)
+    typical = np.flatnonzero((s > np.quantile(s, 0.25)) & (s < np.quantile(s, 0.75)))
+    examples = np.random.default_rng(seed + 3).choice(typical, n_examples, replace=False)
+
+    fig = plt.figure(figsize=(13, 5.5))
+    gs = fig.add_gridspec(2, 2, width_ratios=[2.2, 1], hspace=0.75, wspace=0.25)
+    ax_lc = fig.add_subplot(gs[:, 0])
+    ax_std, ax_peak = fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, 1])
+
+    # left: range of simulated data sets (lightly smoothed), example curves, data on top
+    q05, q25, q75, q95 = (running_median(q, smooth) for q in np.quantile(sims, [0.05, 0.25, 0.75, 0.95], axis=0))
+    ax_lc.fill_between(lc.t, q05, q95, color="#d5dde5", lw=0, label="90% of simulated data")
+    ax_lc.fill_between(lc.t, q25, q75, color="#a9b8c7", lw=0, label="50% of simulated data")
+    for j, i in enumerate(examples):
+        ax_lc.plot(t_grid, curves[i], color=DRAW_COLORS[j % len(DRAW_COLORS)], lw=1.2,
+                   label=f"{kind} light curve, example {j + 1}")
+    ax_lc.errorbar(lc.t, dm_obs, yerr=lc.dy, fmt=".", color=INK, ms=3, elinewidth=0.6, label=f"data ({lc.name})")
+    lim = 1.15 * max(np.abs(q05).max(), np.abs(q95).max(), np.abs(dm_obs).max())
+    ax_lc.set_ylim(lim, -lim)                  # inverted: brighter is up
+    ax_lc.set_xlabel("Years since first observation")
+    ax_lc.set_ylabel(r"$\Delta m$ [mag]")
+    ax_lc.set_title(f"Data vs. light curves simulated from the {kind} (model {model}, {'+'.join(lc.dataset_names)})", fontsize=11)
+    ax_lc.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, fontsize=9)
+
+    # right: test statistics
+    p_std = hist_vs_data(ax_std, std_sim, std_obs, "std of the light curve [mag]", "Scatter", log=True)
+    p_peak = hist_vs_data(ax_peak, peak_sim, peak_obs, "highest Lomb-Scargle power",
+                          f"Highest periodogram peak (data: {period_obs:.1f} yr)")
+
+    print(f"{kind} predictive, {lc.name}, {model}: std data = {std_obs:.3f} mag (p = {p_std:.2f}), "
+          f"LS peak data = {peak_obs:.2f} at {period_obs:.2f} yr (p = {p_peak:.2f})")
+
+    if outfile is None:
+        outfile = PROJECT_ROOT.parent / "presentation" / "figures" / f"{kind}_predictive_{lc.name}_{'+'.join(lc.dataset_names)}_{model}.pdf"
+    Path(outfile).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(outfile, bbox_inches="tight")
+    if show:
+        plt.show()
+    else:
+        plt.close(fig)
+    return fig, (ax_lc, ax_std, ax_peak)
+
+
+def plot_prior_predictive(lc: AGNLC, model="red", **kwargs):
+    return plot_predictive(lc, model, kind="prior", **kwargs)
+
+
+def plot_posterior_predictive(lc: AGNLC, model="red", **kwargs):
+    return plot_predictive(lc, model, kind="posterior", **kwargs)
