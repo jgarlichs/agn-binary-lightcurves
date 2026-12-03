@@ -8,6 +8,9 @@
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,shapes.geometric}
 \usepackage{hyperref}
+\usepackage{natbib}
+\setcitestyle{authoryear,round,aysep={}} 
+\setbeamertemplate{bibliography item}{}  
 
 % -- Color palette: deep-space navy, cyan, and starlight gold --
 \definecolor{SpaceNavy}{HTML}{10233E}
@@ -187,6 +190,33 @@
 \section{The Data}
 \sectiondivider{The Data}
 
+\begin{frame}{Samples: 36 strong binary candidates}
+    \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \small
+      \begin{itemize}
+        \setlength{\itemsep}{0.35em}
+        \item \citet{foustoul2025} searched quasar light curves from CRTS (2005--2016) and ZTF for sinusoidal modulation
+        \item \textbf{36 strong candidates}: similar period in both surveys
+        \item Claimed periods: 1057--2405\,d (2.9--6.6\,yr)
+        \item Redshifts $z \approx 0.4$--$3.4$, \ $\log M_\mathrm{BH} \approx 7.6$--$9.7$
+        \item Their own Bayes ratio $R = Z_\mathrm{DRW+sine}/Z_\mathrm{DRW}$:\\
+              $R<1$ for 30 of 36, \ $R>3$ only for 3
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \centering
+      \researchfigure{figures/sample_periods.pdf}{4.6cm}\\[2pt]
+      {\scriptsize\color{Muted}Claimed periods compared with the ZTF and ZTF\,+\,Gaia baselines.}
+    \end{column}
+  \end{columns}
+  \vfill
+  \begin{block}{Our question}
+    \small Is a periodic signal really needed, or does correlated red noise explain these light curves just as well?
+  \end{block}
+\end{frame}
+
+
 \begin{frame}{Data and Bayesian workflow}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.49\textwidth}
@@ -339,20 +369,10 @@
   {\large\bfseries\color{AstroCyan}Thank you! \qquad Questions?}
 \end{frame}
 
-\begin{frame}{References}
+\begin{frame}[allowframebreaks]{References}
   \footnotesize
-  \begin{thebibliography}{9}
-    \bibitem{kelly2009}
-      Kelly, Bechtold \& Siemiginowska (2009).
-      \newblock Are the Variations in Quasar Optical Flux Driven by Thermal Fluctuations?
-      \newblock \emph{ApJ}, 698, 895.
-    \bibitem{foremanmackey2013}
-      Foreman-Mackey et al. (2013).
-      \newblock emcee: The MCMC Hammer.
-      \newblock \emph{PASP}, 125, 306.
-    \bibitem{yourpaper}
-      \emph{[Add the AGN light-curve analysis paper you are presenting here.]}
-  \end{thebibliography}
+  \bibliographystyle{plainnat}
+  \bibliography{references}
 \end{frame}
 
 \appendix
