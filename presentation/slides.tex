@@ -40,17 +40,19 @@
   \vspace*{0.25cm}\insertframetitle\par
   \vspace*{0.06cm}{\color{AstroCyan}\rule{\linewidth}{0.65pt}}
 }
+% footline on every non-plain frame (title and section slides are [plain]); always typeset,
+% because beamer measures its height once at the start, when the frame counter is still 0
 \setbeamertemplate{footline}{%
-  \ifnum\value{framenumber}>1
-    \hspace{0.45cm}\scriptsize\textcolor{Muted}{\insertshortauthor\ \textbullet\ \insertshorttitle}
-    \hfill\scriptsize\textcolor{Muted}{\insertframenumber\ / \inserttotalframenumber}\hspace{0.45cm}\vspace{0.20cm}
-  \fi
+  \hspace{0.45cm}\scriptsize\textcolor{Muted}{\insertshortauthor\ \textbullet\ \insertshorttitle}%
+  \hfill\textcolor{Muted}{\insertframenumber\ / \inserttotalframenumber}\hspace{0.45cm}\par
+  \vspace{0.20cm}%
 }
 \setbeamersize{text margin left=0.65cm,text margin right=0.65cm}
 
 \title[Assessing AGN Light-Curves]{Bayesian Inference of\\AGN Light Curves}
 \subtitle{Toward the identification of supermassive binary BHs}
-\author[Julian Garlichs & Tim Zurbriggen]{Julian Garlichs and Tim Zurbriggen}
+\author[Julian Garlichs \& Tim Zurbriggen]{Julian Garlichs and Tim Zurbriggen}
+\institute{ETH Z\"urich}
 \date{\today}
 
 \newcommand{\researchfigure}[2]{%
@@ -65,6 +67,17 @@
         \scriptsize\texttt{\detokenize{#1}}};
     \end{tikzpicture}%
   }%
+}
+
+% image with a caption that is exactly as wide as the image
+\newsavebox{\figbox}
+\newcommand{\captionedfigure}[3]{% #1 file, #2 max. height, #3 caption
+  \sbox{\figbox}{\researchfigure{#1}{#2}}%
+  \begin{minipage}{\wd\figbox}
+    \centering
+    \usebox{\figbox}\\[3pt]
+    {\scriptsize\color{Muted}#3\par}
+  \end{minipage}%
 }
 
 \newcommand{\AGNbinarymotif}{%
@@ -145,20 +158,18 @@
 \begin{columns}[T,onlytextwidth]
     \begin{column}{0.4\textwidth}
       \centering
-      \researchfigure{presentation/figures/Best_image_of_bright_quasar_3C_273_(10953173335).jpg}{4.85cm}
+      \captionedfigure{presentation/figures/Best_image_of_bright_quasar_3C_273_(10953173335).jpg}{4.85cm}
+        {Quasar 3C\,273 observed with the Hubble Space Telescope. Credit: ESA/Hubble \& NASA}
     \end{column}
     \begin{column}{0.6\textwidth}
 
     \begin{itemize}
-        \item Active galactic nucleis (AGNs) are active supermassive black holes at the center of galaxies.
+        \item Active galactic nuclei (AGNs) are active supermassive black holes at the center of galaxies.
         \item Emit electromagnetic radiation as dust and gas falls into them.
         \item Most luminous persistent sources of EM radiation in the universe.
     \end{itemize} 
     \end{column}
   \end{columns}
-  \vspace{0.1cm}
-  {\scriptsize\color{Muted} Figure: Quasar 3C 273 observed by the Hubble Space telescope.}
-    
 \end{frame}
 
 \begin{frame}{Motivation}
@@ -201,7 +212,7 @@
     \begin{column}{0.50\textwidth}
       \small
       \begin{itemize}
-        \setlength{\itemsep}{0.35em}
+        \setlength{\itemsep}{0.15em}
         \item \citet{foustoul2025} searched quasar light curves from CRTS (2005--2016) and ZTF for sinusoidal modulation
         \item \textbf{36 strong candidates}: similar period in both surveys
         \item Claimed periods: 1057--2405\,d (2.9--6.6\,yr)
@@ -212,7 +223,7 @@
     \end{column}
     \begin{column}{0.47\textwidth}
       \centering
-      \researchfigure{figures/sample_periods.pdf}{4.6cm}\\[2pt]
+      \researchfigure{figures/sample_periods.pdf}{3.8cm}\\[2pt]
       {\scriptsize\color{Muted}Claimed periods compared with the ZTF and ZTF\,+\,Gaia baselines.}
     \end{column}
   \end{columns}
@@ -378,7 +389,7 @@
 \begin{frame}[allowframebreaks]{References}
   \footnotesize
   \bibliographystyle{plainnat}
-  \bibliography{references}
+  \bibliography{presentation/references}
 \end{frame}
 
 \appendix
