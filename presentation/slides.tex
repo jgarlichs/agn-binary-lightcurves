@@ -200,10 +200,6 @@
   {\small\color{Muted}A periodic-looking light curve is not, by itself, evidence for a binary SMBH.}
 \end{frame}
 
-\section{Signal or Noise?}
-\sectiondivider{Signal or Noise?}
-
-
 \section{The Data}
 \sectiondivider{The Data}
 
@@ -234,34 +230,10 @@
 \end{frame}
 
 
-\begin{frame}{Data and Bayesian workflow}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.49\textwidth}
-      \textbf{Light-curve dataset}
-      \begin{itemize}
-        \item Survey: \emph{[e.g., ZTF]}
-        \item Sources: \emph{[AGN selection]}
-        \item Cadence and baseline: \emph{[values]}
-        \item Quality cuts and uncertainties
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \textbf{Inference pipeline}
-      \begin{enumerate}
-        \item Choose stochastic / periodic models
-        \item Construct the likelihood
-        \item Set priors and sample posteriors
-        \item Check convergence and predictive fit
-        \item Compare model evidences
-      \end{enumerate}
-    \end{column}
-  \end{columns}
-  \vspace{0.18cm}
-  \begin{block}{Bayes' theorem and marginal likelihood}
-    \centering
-    \(\displaystyle p(\bm\theta\mid D,M)=\frac{p(D\mid\bm\theta,M)p(\bm\theta\mid M)}{Z_M},\qquad
-    Z_M=\int p(D\mid\bm\theta,M)p(\bm\theta\mid M)\,d\bm\theta\)
-  \end{block}
+\begin{frame}{Surveys and baseline}
+  % TODO: ZTF g (36 targets, 2018-2025), Gaia DR3 G (31, 2014.6-2017.4), CRTS V (11, 2005-2016, nightly binned)
+  % TODO: baseline 7.5 yr (ZTF) -> 11 yr (+Gaia) -> up to 20 yr (+CRTS); cleaning: oid, catflags, 5-sigma clipping
+  % TODO: figure figures/survey_timeline.pdf (to make)
 \end{frame}
 
 \section{Bayesian Model Comparison}
@@ -303,85 +275,53 @@
   
 \end{frame}
 
-\begin{frame}{From AGN variability to inference}
-  \vspace{0.43cm}
-  \centering
-  \begin{tikzpicture}[
-    node distance=0.38cm,
-    every node/.style={font=\small},
-    box/.style={draw=AstroCyan!40,fill=Mist,rounded corners=3pt,
-                minimum width=2.35cm,minimum height=1.2cm,align=center},
-    arr/.style={-{Stealth[length=2.5mm]},line width=1pt,draw=AstroCyan}
-  ]
-    \node[box] (var) {Intrinsic AGN\\variability};
-    \node[box,right=of var] (sampling) {Survey sampling\\and noise};
-    \node[box,right=of sampling] (data) {Observed\\light curve};
-    \node[box,right=of data] (infer) {Bayesian model\\comparison};
-    \draw[arr] (var) -- (sampling);
-    \draw[arr] (sampling) -- (data);
-    \draw[arr] (data) -- (infer);
-  \end{tikzpicture}
-  \vfill
-  \begin{block}{Key challenge}
-    
-  \end{block}
+\begin{frame}{Gaussian processes: prior predictive check}
+  % TODO: kernel k(tau) = 1/2 sigma^2 tau0 exp(-(tau/tau0)^gamma) (x cos(2 pi tau/Tq) for QPO), white noise (nu sigma_i)^2
+  % TODO: figure figures/prior_predictive_J102255+172155_ztf_g_red.pdf
+  % TODO: message: data typical under the prior (about half of the simulations vary more than the data)
+\end{frame}
+
+\begin{frame}{Nested sampling and Bayes factors}
+  % TODO: Z = int L dX, live points, shrinking prior volume (lecture week 6); dynesty (dynamic, 500 live points)
+  % TODO: ln B = ln Z_1 - ln Z_2; Kass & Raftery scale 1 / 3 / 5; seed test: scatter of ln Z 0.03-0.07
 \end{frame}
 
 \section{Results}
 \sectiondivider{Results}
 
 
-\begin{frame}{Posterior distributions of variability parameters}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.63\textwidth}
-      \centering
-      \researchfigure{figures/corner_plot.pdf}{4.85cm}
-    \end{column}
-    \begin{column}{0.34\textwidth}
-      \begin{block}{Main result}
-        \small Insert your posterior summary (e.g., timescale, amplitude, or period) and uncertainty.
-      \end{block}
-      \vspace{0.1cm}
-      \begin{itemize}
-        \item Credible intervals
-        \item Correlations
-        \item Prior sensitivity
-      \end{itemize}
-    \end{column}
-  \end{columns}
+\begin{frame}{J102255 with ZTF alone: a convincing period?}
+  % TODO: fitted red_sine model with posterior draws + residual panel (plot still to make)
+  % TODO: ln B(red_sine / red) = +2.26 +- 0.16 with ZTF only
 \end{frame}
 
-\begin{frame}{Does a periodic component improve the fit?}
-  \vspace{0.28cm}
-  \centering
-  \begin{tabular}{lccc}
-    \toprule
-    \textbf{Hypothesis} & \textbf{Model} & $\boldsymbol{\ln Z}$ & \textbf{Bayes factor}\\
-    \midrule
-    Stochastic variability & DRW / red noise & --- & Reference\\
-    Coherent signal & Noise + sinusoid & --- & ---\\
-    Quasi-periodicity & Noise + QPO & --- & ---\\
-    \bottomrule
-  \end{tabular}
-  \vspace{0.50cm}
-  \begin{block}{Interpretation}
-    A preferred periodic or QPO model does not uniquely identify a supermassive black-hole binary.
-    Quantify false positives and test the stochastic baseline.
-  \end{block}
-  \vspace{0.05cm}
-  {\scriptsize\color{Muted}Placeholders are deliberate: insert computed evidences and define the reference model.}
+\begin{frame}{Posterior: a sharp 2.9-year period}
+  % TODO: corner plot of red_sine (ZTF only), shared parameters only
+  % TODO: T0 = 2.87 [2.79, 2.96] yr, A = 0.15 [0.12, 0.17] mag; Foustoul: 3.66 yr
+\end{frame}
+
+\begin{frame}{Posterior predictive: red noise reproduces the peak}
+  % TODO: figure figures/posterior_predictive_J102255+172155_ztf_g_red.pdf
+  % TODO: highest periodogram peak (2.9 yr) reached by 15% of red-noise simulations
+\end{frame}
+
+\begin{frame}{Longer baselines remove the evidence}
+  % TODO: table / plot ln B(red_sine / red): ZTF | +Gaia | +CRTS  (+- 0.13-0.21)
+  % TODO: J102255 +2.26 | -0.46 | -1.02;  J082926 -0.23 | -0.16 | -1.24
+  % TODO: J104941 -0.70 | +0.18 | -0.75;  UM234   -0.68 | -0.04 | -1.00
+  % TODO: amplitude A shrinks, e.g. J102255 0.15 -> 0.07 mag
+\end{frame}
+
+\begin{frame}{Whole sample and comparison with Foustoul et al.}
+  % TODO: ln B for all targets vs. Foustoul's R (no correlation, Spearman 0.09)
+  % TODO: differences: DRW (gamma = 1) vs. free gamma, QPO as alternative, baseline
 \end{frame}
 
 
 \section{Conclusions}
-\begin{frame}{Take-home messages}
-  \begin{enumerate}
-    \setlength{\itemsep}{0.9em}
-    \item \textbf{Variability:} AGN light curves contain correlated stochastic signals.
-    \item \textbf{Inference:} credible intervals quantify uncertain model parameters.
-    \item \textbf{Comparison:} use evidence or another explicitly defined statistic.
-    \item \textbf{Physical interpretation:} periodicity alone does not prove binarity.
-  \end{enumerate}
+\begin{frame}{Conclusions and outlook}
+  % TODO: no strong candidate; apparent periods consistent with red noise once the baseline grows
+  % TODO: outlook: red-noise simulations (false-alarm rate), Gaia DR4 (2014-2020, overlaps ZTF), prior sensitivity
   \vfill
   {\large\bfseries\color{AstroCyan}Thank you! \qquad Questions?}
 \end{frame}
@@ -393,10 +333,28 @@
 \end{frame}
 
 \appendix
-\begin{frame}{Backup}
-  \begin{itemize}
-    \item ...
-  \end{itemize}
+\begin{frame}{Backup: GP kernels}
+  % TODO: figure figures/kernel_examples.pdf
+\end{frame}
+
+\begin{frame}{Backup: J131626 and the QPO kernel}
+  % TODO: ln B(red_qpo / red) = +4.68, but gamma = 0.11 at the prior edge and nu = 0.5: kernel cusp acts as white noise
+\end{frame}
+
+\begin{frame}{Backup: prior sensitivity of the Bayes factors}
+  % TODO: T0 range 10 -> 5 yr or A range 0.5 -> 0.25 mag shifts ln B by up to about 0.7
+\end{frame}
+
+\begin{frame}{Backup: CRTS coverage and ecliptic latitude}
+  % TODO: all 9 targets with |beta| <= 10 deg have CRTS data, only 2 of 22 with |beta| >= 15 deg
+\end{frame}
+
+\begin{frame}{Backup: seed test and white-noise scaling}
+  % TODO: ln Z scatter between seeds 0.03-0.07; nu_ZTF 0.83-0.94, nu_Gaia 1.3-1.5, nu_CRTS 0.5-1.1
+\end{frame}
+
+\begin{frame}{Backup: priors}
+  % TODO: prior table (Zhu & Thrane 2020, prior b)
 \end{frame}
 
 \end{document}
