@@ -9,8 +9,10 @@
 \usetikzlibrary{positioning,arrows.meta,shapes.geometric}
 \usepackage{hyperref}
 \usepackage{natbib}
-\setcitestyle{authoryear,round,aysep={}} 
-\setbeamertemplate{bibliography item}{}  
+\usepackage{appendixnumberbeamer}   % page total counts only up to the references, not the backup slides
+\setcitestyle{authoryear,round,aysep={}}
+\setbeamertemplate{bibliography item}{}
+\setbeamertemplate{frametitle continuation}{}   % no "I", "II" on the reference slide(s)
 
 % -- Color palette: deep-space navy, cyan, and starlight gold --
 \definecolor{SpaceNavy}{HTML}{10233E}
