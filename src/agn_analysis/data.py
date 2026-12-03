@@ -86,58 +86,67 @@ def read_ztf(name, filtercode="zg", mask_outliers=True, window=30.0, threshold=5
     return dataset_name, df, filter_settings_ztf
 
 
-def read_gaia(name, band="G", drop_noisy=False, mask_outliers=True, window=30.0, threshold=5.0, min_neighbours=5):
-    print(f"Reading Gaia data for {name}.")
+def read_gaia(name, band="G", release="dr3", drop_noisy=False, min_n_obs=1, mask_outliers=True,
+              window=30.0, threshold=5.0, min_neighbours=5):
+    """Gaia epoch photometry from data/lightcurves/gaia_<release>/<name>.csv.
+    release="dr3": 2014.6-2017.4, points rejected by the variability pipeline are always dropped.
+    release="dr4": 2014.6-2020.0, optional cut on the number of CCD observations per transit (min_n_obs).
+    The two releases get different data-set names (gaia_G, gaiadr4_G): different calibration, different result folders."""
+    print(f"Reading Gaia {release.upper()} data for {name}.")
 
     if band not in ["G"]:
         raise ValueError("Only band G is currently available.")
+    if release not in ["dr3", "dr4"]:
+        raise ValueError("release must be 'dr3' or 'dr4'.")
 
-    df = pd.read_csv(get_data_path(name, "gaia_dr3"), dtype={"source_id": "string"})
+    df = pd.read_csv(get_data_path(name, f"gaia_{release}"), dtype={"source_id": "string"})
 
     time_col = "mjd"
     mag_col = "mag"
     err_col = "magerr"
 
     source_ids = df["source_id"].unique()
-
     if len(source_ids) != 1:
         raise ValueError(f"Expected one Gaia source in the file of {name}, found {len(source_ids)}.")
-    source_id = str(source_ids[0])
+    filter_settings_gaia = {"release": release, "source_id": str(source_ids[0]), "band": band}
 
-    # always drop variability_reject == 1
-    keep = df["variability_reject"] == 0
-    print(f"\tRemoved {(~keep).sum()} variability_reject data points.")
-    df = df.loc[keep]
-    variability_rejected = int((~keep).sum())
-
-    if drop_noisy:
-        keep = df["noisy"] == 0
-        print(f"\tRemoved {(~keep).sum()} noisy data points.")
+    if release == "dr3":
+        # always drop variability_reject == 1
+        keep = df["variability_reject"] == 0
+        print(f"\tRemoved {(~keep).sum()} variability_reject data points.")
         df = df.loc[keep]
-        noisy_rejected = int((~keep).sum())
+        filter_settings_gaia["variability_removed"] = int((~keep).sum())
+
+        if drop_noisy:
+            keep = df["noisy"] == 0
+            print(f"\tRemoved {(~keep).sum()} noisy data points.")
+            df = df.loc[keep]
+        filter_settings_gaia["noisy_removed"] = int((~keep).sum()) if drop_noisy else None
+    else:
+        # DR4 has no variability_reject column; transits with few CCD observations can be dropped
+        keep = df["n_obs"] >= min_n_obs
+        print(f"\tRemoved {(~keep).sum()} transits with fewer than {min_n_obs} CCD observations.")
+        df = df.loc[keep]
+        filter_settings_gaia["min_n_obs"] = min_n_obs
+        filter_settings_gaia["n_obs_removed"] = int((~keep).sum())
 
     df = df[[time_col, mag_col, err_col]].apply(pd.to_numeric)
     df = df.sort_values(time_col)
     good = np.isfinite(df.to_numpy()).all(axis=1)
     df = df.loc[good]
-    
+
     if mask_outliers:
         keep = outlier_mask(df[time_col].to_numpy(), df[mag_col].to_numpy(), df[err_col].to_numpy(), window=window, threshold=threshold, min_neighbours=min_neighbours)
         print(f"\tOutlier clipping removed {(~keep).sum()} of {len(keep)} points.")
         df = df.loc[keep]
-        
-    print(f"\tLoaded {len(df)} valid observations of {name} using survey Gaia in band {band}.")
-        
-    filter_settings_gaia = {
-        "source_id": source_id,
-        "band": band,
-        "outlier_mask": mask_outliers,
-        "clipping": {"window": window, "threshold": threshold, "min_neighbours": min_neighbours, "removed_points": int((~keep).sum())} if mask_outliers else None,
-        "noisy_removed": noisy_rejected if drop_noisy else None,
-        "variability_removed": variability_rejected
-    }
 
-    dataset_name = f"gaia_{band}"
+    print(f"\tLoaded {len(df)} valid observations of {name} using Gaia {release.upper()} in band {band}.")
+
+    filter_settings_gaia["outlier_mask"] = mask_outliers
+    filter_settings_gaia["clipping"] = {"window": window, "threshold": threshold, "min_neighbours": min_neighbours, "removed_points": int((~keep).sum())} if mask_outliers else None
+
+    # DR3 keeps its old name, so existing result folders (ztf_g+gaia_G) stay valid
+    dataset_name = f"gaia_{band}" if release == "dr3" else f"gaiadr4_{band}"
     return dataset_name, df, filter_settings_gaia
 
 def read_crts(name: str, band="V", drop_blended: bool = True, night_threshold: float = 5.0, mask_outliers=True, window=30.0, threshold=5.0, min_neighbours=5):
@@ -248,10 +257,12 @@ def load_lc(name: str, surveys=("ztf",), bands=("zg",), mask_outliers: bool = Tr
         if survey == "ztf":
             parts.append(read_ztf(name, filtercode=band, mask_outliers=mask_outliers, window=window, threshold=threshold, min_neighbours=min_neighbours))
         elif survey == "gaia_dr3":
-            parts.append(read_gaia(name, band=band, drop_noisy=drop_noisy, mask_outliers=mask_outliers, window=window, threshold=threshold, min_neighbours=min_neighbours))
+            parts.append(read_gaia(name, band=band, release="dr3", drop_noisy=drop_noisy, mask_outliers=mask_outliers, window=window, threshold=threshold, min_neighbours=min_neighbours))
+        elif survey == "gaia_dr4":
+            parts.append(read_gaia(name, band=band, release="dr4", mask_outliers=mask_outliers, window=window, threshold=threshold, min_neighbours=min_neighbours))
         elif survey == "crts":
             parts.append(read_crts(name, band=band, mask_outliers=mask_outliers, window=window, threshold=threshold, min_neighbours=min_neighbours))
         else:
-            raise ValueError(f"Unknown survey '{survey}'. Choose from 'ztf','gaia_dr3' and 'crts'.")
+            raise ValueError(f"Unknown survey '{survey}'. Choose from 'ztf','gaia_dr3', 'gaia_dr3' and 'crts'.")
 
     return combine(name, parts)

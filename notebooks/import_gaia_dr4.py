@@ -1,7 +1,8 @@
 # Gaia DR4 epoch photometry for the 36 targets
 # 1) cross-match with gaiadr4.gaia_source (skipped if the cross-match file exists)
 # 2) download raw epoch photometry via DataLink, with retries while the archive is overloaded
-# 3) inspect the format (the conversion to data/lightcurves/gaia_dr4 follows once the columns are known)
+# 3) quick look at one raw file
+# 4) convert to the format of the other light curves: data/lightcurves/gaia_dr4/<name>.csv
 import time
 from pathlib import Path
 import pandas as pd
@@ -14,13 +15,15 @@ from agn_analysis.targets import TARGETS
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CROSSMATCH_FILE = PROJECT_ROOT / "data" / "catalogs" / "gaia_dr4_crossmatch.csv"
 RAW_PATH = PROJECT_ROOT / "data" / "raw" / "gaia_dr4"
+OUT_PATH = PROJECT_ROOT / "data" / "lightcurves" / "gaia_dr4"
 MAX_SEP_ARCSEC = 2.0
 OVERWRITE_RAW = False      # True: download again even if raw files exist
 N_ATTEMPTS = 6             # download attempts
 WAIT_MINUTES = 10          # pause between attempts
 
-# own job queue instead of the shared anonymous one (asks for user name and password)
-Gaia.login()
+# log in only if something has to be downloaded (own job queue instead of the shared anonymous one)
+if not CROSSMATCH_FILE.exists() or not any(RAW_PATH.glob("*.csv")) or OVERWRITE_RAW:
+    Gaia.login()
 
 # 1) cross-match
 if CROSSMATCH_FILE.exists():
@@ -88,10 +91,29 @@ else:
             table.write(out, format="ascii.csv", overwrite=True)
     print(f"Saved {sum(len(t) for t in datalink.values())} tables from {len(datalink)} files to {RAW_PATH}")
 
-# 3) inspect the format of the downloaded files
+# 3) quick look at one raw file
 files = sorted(RAW_PATH.glob("*.csv"))
 print(len(files), "files, e.g.", [f.name for f in files[:3]])
 example = pd.read_csv(files[0])
 print(example.shape)
 print(example.dtypes)
 print(example.head())
+
+# 4) convert to the format of the other light curves: data/lightcurves/gaia_dr4/<name>.csv
+OUT_PATH.mkdir(parents=True, exist_ok=True)
+for _, row in matches.iterrows():
+    raw = pd.read_csv(RAW_PATH / f"EPOCH_PHOTOMETRY_Gaia_DR4_{row['source_id']}_0.csv")
+    g = raw[raw["g_flux"].notna() & (raw["g_flux"] > 0)]          # G-band transits with a valid flux
+    lc = pd.DataFrame({
+        "mjd": g["g_obs_time"] + 55197,                             # Gaia time (BJD - 2455197.5 d) -> MJD, as in DR3
+        "mag": g["g_mag"],
+        "magerr": 1.0857 * g["g_flux_error"] / g["g_flux"],         # 2.5 / ln(10) * sigma_F / F
+        "flux": g["g_flux"],
+        "flux_err": g["g_flux_error"],
+        "n_obs": g["g_n_obs"],                                      # CCD observations in this transit (max. 9)
+        "transit_acq_flags": g["transit_acq_flags"],
+        "transit_proc_flags": g["transit_proc_flags"],
+        "source_id": row["source_id"],
+    }).sort_values("mjd")
+    lc.to_csv(OUT_PATH / f"{row['name']}.csv", index=False)
+    print(f"{row['name']}: {len(lc)} of {len(raw)} transits written")
