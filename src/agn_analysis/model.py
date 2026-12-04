@@ -3,7 +3,7 @@ import numpy as np
 from scipy.linalg import cho_factor, cho_solve
 
 # different hypothesis models
-MODELS = ("red", "red_sine", "red_qpo", "drw", "drw_sine", "red_qpo_sine")
+MODELS = ("red", "red_sine", "red_qpo", "drw", "drw_sine", "red_qpo_sine", "drw_qpo")
 
 PRIOR_RANGES = {
     "nu": (0.1, 2.0),
