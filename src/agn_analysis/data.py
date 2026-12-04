@@ -263,6 +263,6 @@ def load_lc(name: str, surveys=("ztf",), bands=("zg",), mask_outliers: bool = Tr
         elif survey == "crts":
             parts.append(read_crts(name, band=band, mask_outliers=mask_outliers, window=window, threshold=threshold, min_neighbours=min_neighbours))
         else:
-            raise ValueError(f"Unknown survey '{survey}'. Choose from 'ztf','gaia_dr3', 'gaia_dr3' and 'crts'.")
+            raise ValueError(f"Unknown survey '{survey}'. Choose from 'ztf','gaia_dr3', 'gaia_dr4' and 'crts'.")
 
     return combine(name, parts)
