@@ -5,3 +5,4 @@ __pycache__/
 .DS_Store
 data/
 *.egg-info/
+/notebooks/testing.ipynb
