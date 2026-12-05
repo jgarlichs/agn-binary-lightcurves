@@ -102,3 +102,37 @@ def get_result_path(lc: AGNLC, seed: int) -> Path:
     """data/results/<name>/<data sets>/seed<seed>"""
     dataset_label = "+".join(lc.dataset_names)
     return PROJECT_ROOT.parent / "data" / "results" / lc.name / dataset_label / f"seed{seed}"
+
+def collect_results(seed: int | None = None, drop_dr3: bool = True, save: bool = True) -> pd.DataFrame:
+    """One row per fit from data/results/<target>/<data sets>/seed<seed>/<model>_results.json.
+    seed=None: all seeds. drop_dr3: leave out the old Gaia dr3 fits."""
+    results_dir = PROJECT_ROOT.parent / "data" / "results"
+    rows = []
+    for file in sorted(results_dir.glob("*/*/seed*/*_results.json")):
+        target, datasets, seed_dir = file.parts[-4:-1]
+        file_seed = int(seed_dir.removeprefix("seed"))
+        if seed is not None and file_seed != seed:
+            continue
+        if drop_dr3 and "gaia_G" in datasets.split("+"):
+            continue
+        result = json.loads(file.read_text(encoding="utf-8"))
+        row = {"target": target, "datasets": datasets, "model": result["model"], "seed": file_seed, "lnZ": result["lnZ"], "lnZ_err": result["lnZ_err"]}
+        q = result["quantiles_16_50_84"]
+        for p in ("gamma", "A", "T0", "Tq"):
+            row[p] = q[p][1] if p in q else np.nan
+        rows.append(row)
+    df = pd.DataFrame(rows)
+    if save:
+        df.to_csv(results_dir / "all_results.csv", index=False)
+    return df
+
+def bayes_factors(df: pd.DataFrame, pairs=(("red_sine", "red"), ("red_qpo", "red"), ("drw", "red"), ("drw_sine", "drw"), ("drw_qpo", "drw"))) -> pd.DataFrame:
+    """ln B = lnZ(a) - lnZ(b) for every (target, data sets, seed); column 'a/b' plus 'a/b_err'."""
+    lnZ = df.pivot_table(index=["target", "datasets", "seed"], columns="model", values="lnZ")
+    err = df.pivot_table(index=["target", "datasets", "seed"], columns="model", values="lnZ_err")
+    out = pd.DataFrame(index=lnZ.index)
+    for a, b in pairs:
+        if a in lnZ and b in lnZ:
+            out[f"{a}/{b}"] = lnZ[a] - lnZ[b]
+            out[f"{a}/{b}_err"] = np.hypot(err[a], err[b])
+    return out.reset_index()

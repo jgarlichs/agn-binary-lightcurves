@@ -396,3 +396,53 @@ def plot_prior_predictive(lc: AGNLC, model="red", **kwargs):
 
 def plot_posterior_predictive(lc: AGNLC, model="red", **kwargs):
     return plot_predictive(lc, model, kind="posterior", **kwargs)
+
+def plot_lnB_scatter(B: pd.DataFrame, x_data="ztf_g", y_data="ztf_g+gaiadr4_G",
+                     comparisons=("red_sine/red", "red_qpo/red"), seed=42, label_x=2.0, label_y=1.0,
+                     outfile=None, show=True):
+    """ln B with the short data set (x) against ln B with the longer one (y), one point per object.
+    Labelled: objects with ln B > label_x on the short data set or ln B > label_y on the long one."""
+    B = B[B["seed"] == seed]
+    names = {"red_sine/red": "sine vs. red noise", "red_qpo/red": "QPO vs. red noise",
+         "drw/red": "DRW vs. red noise", "drw_sine/drw": "DRW + sine vs. DRW",
+         "drw_qpo/drw": "DRW × QPO vs. DRW"}
+    markers = ["o", "s", "^", "D"]
+
+    fig, ax = plt.subplots(figsize=(6.0, 5.5))
+    lim = [-5, 5.5]
+    ax.axvspan(-1, 1, color="0.92", zorder=0)               # |ln B| < 1: not worth more than a bare mention
+    ax.axhspan(-1, 1, color="0.92", zorder=0)
+    for v in (3, -3):
+        ax.axvline(v, color="0.6", ls="--", lw=0.8)
+        ax.axhline(v, color="0.6", ls="--", lw=0.8)
+    ax.plot(lim, lim, color="0.6", lw=0.8)                  # no change
+    ax.text(3.1, lim[0] + 0.2, "strong", color="0.5", fontsize=8)
+    ax.text(lim[1] - 0.1, 3.1, "strong", color="0.5", fontsize=8, ha="right")
+
+    for k, comp in enumerate(comparisons):
+        wide = B.pivot(index="target", columns="datasets", values=comp)
+        if x_data not in wide or y_data not in wide:
+            continue
+        both = wide[[x_data, y_data]].dropna()
+        x, y = both[x_data].clip(*lim), both[y_data].clip(*lim)
+        ax.scatter(x, y, s=28, marker=markers[k], color=DRAW_COLORS[k], alpha=0.85,
+                   edgecolor="white", lw=0.5, label=f"{names.get(comp, comp)} ({len(both)})", zorder=3)
+        for target, xi, yi in zip(both.index, x, y):
+            if xi > label_x or yi > label_y:
+                ax.annotate(target.split("+")[0].split("-")[0], (xi, yi), xytext=(4, 3 if k == 0 else -9),
+                            textcoords="offset points", fontsize=7, color=DRAW_COLORS[k])
+
+    ax.set_xlim(lim); ax.set_ylim(lim); ax.set_aspect("equal")
+    ax.set_xlabel(rf"$\ln B$ ({x_data.replace('_', ' ')})")
+    ax.set_ylabel(rf"$\ln B$ ({y_data.replace('_', ' ').replace('+', ' + ')})")
+    ax.legend(loc="upper left", fontsize=8)
+
+    if outfile is None:
+        outfile = PROJECT_ROOT.parent / "presentation" / "figures" / f"lnB_scatter_{x_data}_vs_{y_data}.pdf"
+    Path(outfile).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(outfile, bbox_inches="tight")
+    if show:
+        plt.show()
+    else:
+        plt.close(fig)
+    return fig

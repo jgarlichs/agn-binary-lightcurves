@@ -23,7 +23,7 @@ RESULTS_PATH = SCRIPT_DIR.parent / "data" / "results"
 
 OBJECTS = None # list of objects to analyse (None if all)
 
-MODELS = ["red", "red_sine", "red_qpo"]  # list of models used
+MODELS = ["drw", "drw_sine", "drw_qpo"]  # list of models used
 
 # data combinations (surveys, bands) to fit; tuples so they can be part of a dict key
 # keep ZTF first (reference system) and the order ztf -> gaia_dr4 -> crts (sets the result folder name)
