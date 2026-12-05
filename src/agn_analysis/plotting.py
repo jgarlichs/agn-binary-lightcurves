@@ -12,6 +12,7 @@ from .model import AGNLC, red_noise_kernel, mean_function, dataset_param_names
 from .fitting import get_result_path
 from astropy.timeseries import LombScargle
 from matplotlib.ticker import NullFormatter, LogLocator, FormatStrFormatter
+from matplotlib.lines import Line2D
 
 def plot_fitted_model(lc: AGNLC, result, n_grid=500, show=True):
     model = result["model"]
@@ -108,6 +109,64 @@ def plot_corner(lc: AGNLC, model: str, seed: int, show=True):
         plt.show()
     else:
         plt.close(fig)
+
+def plot_corner_surveys(lc: AGNLC, model: str, seed: int = 42, params: list | None = None,
+                        bins: int = 30, outfile=None, show=True):
+    """Overlaid corner plot of one model fitted to growing data combinations of lc:
+    first data set only, first two, ... all data sets of lc (e.g. ZTF -> +DR4 -> +CRTS).
+    Only parameters shared by all fits are shown (offsets m and noise factors nu differ per data set)."""
+    results_dir = PROJECT_ROOT.parent / "data" / "results" / lc.name
+    labels, posts = [], []
+    for k in range(1, len(lc.dataset_names) + 1):
+        folder = "+".join(lc.dataset_names[:k])
+        file = results_dir / folder / f"seed{seed}" / f"{model}_posterior.csv"
+        if not file.exists():
+            print(f"No {model} fit for {folder} (seed {seed}), skipped.")
+            continue
+        labels.append(" + ".join(lc.dataset_names[:k]))
+        posts.append(pd.read_csv(file))
+    if not posts:
+        raise FileNotFoundError(f"No {model} posteriors for {lc.name} with seed {seed}.")
+
+    # default: physical parameters that all fits have; phi left out (circular, not interesting)
+    if params is None:
+        params = [p for p in posts[0].columns
+                  if not p.startswith(("m_", "nu_")) and p != "phi" and all(p in post for post in posts)]
+    posts = [post[params] for post in posts]
+
+    # common axis range for all fits (0.1 % tails cut so single outliers do not stretch the axes)
+    allp = pd.concat(posts)
+    ranges = [(allp[p].quantile(0.001), allp[p].quantile(0.999)) for p in params]
+    colors = DRAW_COLORS + ["#1b9e77", "#d95f02"]
+
+    fig = None
+    for post, c in zip(posts, colors):
+        fig = corner.corner(post.to_numpy(), fig=fig, range=ranges, color=c, bins=bins, smooth=1.0,
+                            labels=[LATEX_LABELS.get(p, p) for p in params],
+                            levels=(0.393, 0.865),                 # 1 and 2 sigma contours in 2D
+                            plot_datapoints=False, plot_density=False, fill_contours=False,
+                            hist_kwargs={"density": True})
+
+    # corner keeps the y-limits of the last call: set them from the tallest histogram
+    n = len(params)
+    for i in range(n):
+        ymax = max(np.histogram(post.iloc[:, i], bins=bins, range=ranges[i], density=True)[0].max()
+                   for post in posts)
+        fig.axes[i * n + i].set_ylim(0, 1.1 * ymax)
+
+    fig.legend(handles=[Line2D([], [], color=c, lw=2, label=l) for c, l in zip(colors, labels)],
+               loc="upper right", frameon=False, fontsize="large", title=f"{lc.name}, {model}")
+
+    if outfile is None:
+        outfile = PROJECT_ROOT.parent / "presentation" / "figures" / f"corner_{lc.name}_{'+'.join(lc.dataset_names)}_{model}.pdf"
+    Path(outfile).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(outfile, bbox_inches="tight")
+    if show:
+        plt.show()
+    else:
+        plt.close(fig)
+    return fig
+
 
 # example kernels for the presentation: (title, model, parameters); tau0, Tq, T0 in years, A in mag
 KERNEL_EXAMPLES = [
