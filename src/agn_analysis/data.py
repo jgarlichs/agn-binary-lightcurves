@@ -149,7 +149,15 @@ def read_gaia(name, band="G", release="dr3", drop_noisy=False, min_n_obs=1, mask
     dataset_name = f"gaia_{band}" if release == "dr3" else f"gaiadr4_{band}"
     return dataset_name, df, filter_settings_gaia
 
-def read_crts(name: str, band="V", drop_blended: bool = True, night_threshold: float = 5.0, mask_outliers=True, window=30.0, threshold=5.0, min_neighbours=5):
+def read_crts(name: str, band="V", master_id: str | None = None, dataset_name: str | None = None,
+              drop_blended: bool = True, night_threshold: float = 5.0, bin_nightly: bool = True,
+              mask_outliers=True, window=30.0, threshold=5.0, min_neighbours=5):
+    """CRTS light curve of name as one data set.
+    The file can contain several MasterIDs (one per Catalina telescope, different exposures). By default all of
+    them are combined into one data set with one offset m and one noise scale nu, as in Zhu & Thrane (2020).
+    master_id selects a single source; read_crts_all gives one data set per source instead.
+    bin_nightly: one inverse-variance weighted point per night (Foustoul et al. 2025); Zhu & Thrane use the
+    single exposures (bin_nightly=False)."""
     print(f"Reading CRTS data for {name}.")
 
     if band not in ["V"]:
@@ -163,9 +171,16 @@ def read_crts(name: str, band="V", drop_blended: bool = True, night_threshold: f
 
     master_ids = df["master_id"].unique()
 
-    if len(master_ids) != 1:
-        raise ValueError(f"Expected one CRTS source in the file of {name}, found {len(master_ids)}.")
-    master_id = str(master_ids[0])
+    if master_id is None:
+        used_ids = [str(m) for m in df["master_id"].value_counts().index]     # all sources, most exposures first
+    else:
+        master_id = str(master_id)
+        if master_id not in set(master_ids):
+            raise ValueError(f"CRTS source {master_id} is not in the file of {name} (found {list(master_ids)}).")
+        used_ids = [master_id]
+        df = df.loc[df["master_id"] == master_id]
+    per_id = ", ".join(f"{m}: {(df['master_id'] == m).sum()}" for m in used_ids)
+    print(f"\tCRTS source(s) {per_id} exposures, used as one data set.")
 
     # drop blend == 1
     if drop_blended:
@@ -191,39 +206,58 @@ def read_crts(name: str, band="V", drop_blended: bool = True, night_threshold: f
     df = df.loc[~outlier]
     night_removed = int(outlier.sum())
 
-    # one point per night: inverse-variance weighted mean (Foustoul et al. 2025, Eq. 2)
-    df["w"] = 1 / df["magerr"]**2
-    df["wm"] = df["w"] * df["mag"]
-    nightly = df.groupby("night").agg(mjd=("mjd", "mean"), w=("w", "sum"), wm=("wm", "sum"), n_exp=("mag", "size"))
-    nightly["mag"] = nightly["wm"] / nightly["w"]
-    nightly["magerr"] = 1 / np.sqrt(nightly["w"])
-    df = nightly.reset_index()[["mjd", "mag", "magerr"]]
-    n_nights = len(df)
-    print(f"\tBinned {int(nightly['n_exp'].sum())} exposures into {n_nights} nights.")
+    n_nights = int(df["night"].nunique())
+    if bin_nightly:
+        # one point per night: inverse-variance weighted mean (Foustoul et al. 2025, Eq. 2)
+        df["w"] = 1 / df["magerr"]**2
+        df["wm"] = df["w"] * df["mag"]
+        nightly = df.groupby("night").agg(mjd=("mjd", "mean"), w=("w", "sum"), wm=("wm", "sum"), n_exp=("mag", "size"))
+        nightly["mag"] = nightly["wm"] / nightly["w"]
+        nightly["magerr"] = 1 / np.sqrt(nightly["w"])
+        df = nightly.reset_index()[["mjd", "mag", "magerr"]]
+        print(f"\tBinned {int(nightly['n_exp'].sum())} exposures into {n_nights} nights.")
+    else:
+        df = df[["mjd", "mag", "magerr"]]
+    unit = "nightly points" if bin_nightly else "exposures"
 
-    # running-median clipping on the nightly points (usually inactive for CRTS: too few neighbours)
+    # running-median clipping (usually inactive for nightly CRTS points: too few neighbours)
     if mask_outliers:
         keep = outlier_mask(df["mjd"].to_numpy(), df["mag"].to_numpy(), df["magerr"].to_numpy(), window=window, threshold=threshold, min_neighbours=min_neighbours)
-        print(f"\tOutlier clipping removed {(~keep).sum()} of {len(keep)} nightly points.")
+        print(f"\tOutlier clipping removed {(~keep).sum()} of {len(keep)} {unit}.")
         df = df.loc[keep]
 
-    print(f"\tLoaded {len(df)} nightly points of {name} using survey CRTS in band {band}.")
+    print(f"\tLoaded {len(df)} {unit} of {name} using survey CRTS in band {band}.")
 
     filter_settings_crts = {
-        "master_id": master_id,
+        "master_id": ";".join(used_ids),
         "band": band,
         "blended_removed": blended_removed if drop_blended else None,
         "n_exposures": n_exposures,
         "night_clipping": {"threshold": night_threshold, "removed_exposures": night_removed},
-        "binning": "nightly inverse-variance weighted mean",
+        "binning": "nightly inverse-variance weighted mean" if bin_nightly else None,
         "n_nights": n_nights,
         "outlier_mask": mask_outliers,
         "clipping": {"window": window, "threshold": threshold, "min_neighbours": min_neighbours, "removed_points": int((~keep).sum())} if mask_outliers else None,
     }
 
-    dataset_name = f"crts_{band}"
+    if dataset_name is None:
+        dataset_name = f"crts_{band}"
     return dataset_name, df, filter_settings_crts
-    
+
+
+def read_crts_all(name: str, band="V", **kwargs) -> list:
+    """All CRTS light curves of name, one data set per MasterID (different Catalina telescopes have
+    different exposures and error scales, so each gets its own offset m and noise scale nu).
+    The source with the most exposures is crts_<band>, further ones crts2_<band>, crts3_<band>, ..."""
+    df = pd.read_csv(get_data_path(name, "crts"), dtype={"master_id": "string"})
+    counts = df["master_id"].value_counts()          # most exposures first
+    parts = []
+    for k, master_id in enumerate(counts.index):
+        label = f"crts_{band}" if k == 0 else f"crts{k + 1}_{band}"
+        parts.append(read_crts(name, band=band, master_id=master_id, dataset_name=label, **kwargs))
+    return parts
+
+
 def combine(name, parts):
     """Join several data sets of on object into one AGNLC."""
     if len(parts) == 0:
