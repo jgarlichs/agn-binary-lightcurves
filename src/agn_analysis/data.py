@@ -241,7 +241,7 @@ def read_crts(name: str, band="V", master_id: str | None = None, dataset_name: s
     }
 
     if dataset_name is None:
-        dataset_name = f"crts_{band}"
+        dataset_name = f"crts_{band}" if bin_nightly else f"crtsexp_{band}" # exp = single exposure
     return dataset_name, df, filter_settings_crts
 
 
@@ -281,7 +281,7 @@ def combine(name, parts):
 
 
 def load_lc(name: str, surveys=("ztf",), bands=("zg",), mask_outliers: bool = True, drop_noisy: bool = False,
-            window: float = 30.0, threshold: float = 5.0, min_neighbours: int = 5):
+            window: float = 30.0, threshold: float = 5.0, min_neighbours: int = 5, crts_bin_nightly: bool = True):
 
     if not isinstance(name, str):
         raise TypeError(f"name must be the target name as a string (e.g. path.stem), not {type(name).__name__}.")
@@ -295,7 +295,7 @@ def load_lc(name: str, surveys=("ztf",), bands=("zg",), mask_outliers: bool = Tr
         elif survey == "gaia_dr4":
             parts.append(read_gaia(name, band=band, release="dr4", mask_outliers=mask_outliers, window=window, threshold=threshold, min_neighbours=min_neighbours))
         elif survey == "crts":
-            parts.append(read_crts(name, band=band, mask_outliers=mask_outliers, window=window, threshold=threshold, min_neighbours=min_neighbours))
+            parts.append(read_crts(name, band=band, mask_outliers=mask_outliers, window=window, threshold=threshold, min_neighbours=min_neighbours, bin_nightly=crts_bin_nightly))
         else:
             raise ValueError(f"Unknown survey '{survey}'. Choose from 'ztf','gaia_dr3', 'gaia_dr4' and 'crts'.")
 
