@@ -21,9 +21,9 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 LIGHTCURVE_PATH = SCRIPT_DIR.parent / "data" / "lightcurves" / "ztf"
 RESULTS_PATH = SCRIPT_DIR.parent / "data" / "results"
 
-OBJECTS = None # list of objects to analyse (None if all)
+OBJECTS = ["PG 1302-102"] # list of objects to analyse (None if all)
 
-MODELS = ["drw", "drw_sine", "drw_qpo"]  # list of models used
+MODELS = ["red", "red_sine", "red_qpo", "drw", "drw_sine", "drw_qpo"]  # list of models used
 
 # data combinations (surveys, bands) to fit; tuples so they can be part of a dict key
 # keep ZTF first (reference system) and the order ztf -> gaia_dr4 -> crts (sets the result folder name)
@@ -38,7 +38,7 @@ BATCHES = 5
 SEEDS = [42]   # one fit per seed; results go to .../seed<seed>, existing fits are skipped
 
 OVERWRITE = False
-N_WOKRERS = 11
+N_WOKRERS = 5
 MAKE_PLOTS = True
 SUMMARY_NAME = "summary_all.csv"
 
