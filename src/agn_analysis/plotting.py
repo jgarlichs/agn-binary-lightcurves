@@ -111,19 +111,21 @@ def plot_corner(lc: AGNLC, model: str, seed: int, show=True):
         plt.close(fig)
 
 def plot_corner_surveys(lc: AGNLC, model: str, seed: int = 42, params: list | None = None,
-                        bins: int = 30, outfile=None, show=True):
-    """Overlaid corner plot of one model fitted to growing data combinations of lc:
-    first data set only, first two, ... all data sets of lc (e.g. ZTF -> +DR4 -> +CRTS).
+                        datasets: list | None = None, bins: int = 30, outfile=None, show=True):
+    """Overlaid corner plot of one model fitted to several data combinations of lc.name.
+    datasets: result folder names to compare, e.g. ["crts_V", "crts_V+gaiadr4_G", "ztf_g+gaiadr4_G+crts_V"].
+    None: growing data combinations of lc (first data set only, first two, ... all; e.g. ZTF -> +DR4 -> +CRTS).
     Only parameters shared by all fits are shown (offsets m and noise factors nu differ per data set)."""
     results_dir = PROJECT_ROOT.parent / "data" / "results" / lc.name
+    if datasets is None:
+        datasets = ["+".join(lc.dataset_names[:k]) for k in range(1, len(lc.dataset_names) + 1)]
     labels, posts = [], []
-    for k in range(1, len(lc.dataset_names) + 1):
-        folder = "+".join(lc.dataset_names[:k])
+    for folder in datasets:
         file = results_dir / folder / f"seed{seed}" / f"{model}_posterior.csv"
         if not file.exists():
             print(f"No {model} fit for {folder} (seed {seed}), skipped.")
             continue
-        labels.append(" + ".join(lc.dataset_names[:k]))
+        labels.append(folder.replace("+", " + "))
         posts.append(pd.read_csv(file))
     if not posts:
         raise FileNotFoundError(f"No {model} posteriors for {lc.name} with seed {seed}.")
@@ -158,7 +160,7 @@ def plot_corner_surveys(lc: AGNLC, model: str, seed: int = 42, params: list | No
                loc="upper right", frameon=False, fontsize="large", title=f"{lc.name}, {model}")
 
     if outfile is None:
-        outfile = PROJECT_ROOT.parent / "presentation" / "figures" / f"corner_{lc.name}_{'+'.join(lc.dataset_names)}_{model}.pdf"
+                outfile = PROJECT_ROOT.parent / "presentation" / "figures" / f"corner_{lc.name}_{'__'.join(datasets)}_{model}.pdf"
     Path(outfile).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(outfile, bbox_inches="tight")
     if show:
