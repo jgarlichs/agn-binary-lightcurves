@@ -3,6 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,bm}
+\usepackage{braket}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tikz}
@@ -51,7 +52,7 @@
 }
 \setbeamersize{text margin left=0.65cm,text margin right=0.65cm}
 
-\title[Assessing AGN Light-Curves]{Bayesian Inference of\\AGN Light Curves}
+\title[Bayesian Inference of AGN Light Curves]{Bayesian Inference of\\AGN Light Curves}
 \subtitle{Toward the identification of supermassive binary BHs}
 \author[Julian Garlichs \& Tim Zurbriggen]{Julian Garlichs and Tim Zurbriggen}
 \institute{ETH Z\"urich}
@@ -165,7 +166,7 @@
 
     \begin{itemize}
         \item Active galactic nuclei (AGN) are active supermassive black holes at the center of galaxies
-        \item Emit electromagnetic radiation as dust and gas falls into them
+        \item Emit electromagnetic radiation as dust and gas fall into them
         \item These intrinsic random variations can be described as 'red noise' \citep{Vaughan_2016}
         \item Over a few years, red noise produces apparent oscillations
     \end{itemize} 
@@ -186,7 +187,7 @@
         \item Arise from Galaxy mergers
         \item The two SMBHs sink into the centre and form a binary
         \item Will eventually merge due to dynamical friction and GW emission
-        \item Binary AGN can exhibit sinusoidal light curves (mainly due to relativistic doppler boosting)
+        \item Binary AGN can exhibit sinusoidal light curves (e.g. due to relativistic Doppler boosting)
     \end{itemize} 
     \end{column}
   \end{columns}
@@ -195,7 +196,7 @@
 \begin{frame}{Motivation}
   \vspace{0.10cm}
   \begin{block}{Scientific motivation}
-    Supermassive binary black holes are thought to be common in the Universe as natural products of galaxy mergers and thus are probes of our current understanding. 
+    Supermassive binary black holes are thought to be common in the Universe as natural products of Galaxy mergers and thus are probes of our current understanding. 
   \end{block}
   \vspace{0.16cm}
   \begin{columns}[T,onlytextwidth]
@@ -251,15 +252,46 @@
 
 
 \begin{frame}{Surveys and baseline}
-  % TODO: ZTF g (36 targets, 2018-2025), Gaia DR3 G (31, 2014.6-2017.4), CRTS V (11, 2005-2016, nightly binned)
-  % TODO: baseline 7.5 yr (ZTF) -> 11 yr (+Gaia) -> up to 20 yr (+CRTS); cleaning: oid, catflags, 5-sigma clipping
-  % TODO: figure figures/survey_timeline.pdf (to make)
+  \small
+  \centering
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    Survey & Band & Years & Objects & Points / object & Median error \\
+    \midrule
+    CRTS     & V (unfiltered)    & 2005--2016     & 11 & 20 (nightly bins) & 0.014 mag \\
+    Gaia DR4 & G (330--1050\,nm) & 2014.6--2020.0 & 36 & 71 (44--149)      & 0.013 mag \\
+    ZTF      & g (480\,nm)       & 2018.2--2025.8 & 36 & 493 (218--1965)   & 0.057 mag \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.35cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Baseline}
+      \begin{itemize}
+        \setlength{\itemsep}{0.1em}
+        \item ZTF: 7.3\,yr $\Rightarrow$ only 1--2.5 cycles of the claimed periods
+        \item + Gaia DR4: 10.9\,yr (independent data \emph{before} ZTF)
+        \item + CRTS: 17--20\,yr, but only 11 objects
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Preparation}
+      \begin{itemize}
+        \setlength{\itemsep}{0.1em}
+        \item ZTF: one light curve per object, bad epochs removed
+        \item CRTS: nightly averages
+        \item $5\sigma$ clipping against a 30-day running median
+        \item Joint fit: offset $m$ and noise scale $\nu$ per survey
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \section{Bayesian Model Comparison}
 \sectiondivider{Bayesian Model Comparison}
 
-\begin{frame}{Bayesian Inference}
+\begin{frame}{Likelihood function}
   Assuming stationary Gaussian noise, the likelihood function for a quasar light curve is
 
   \begin{equation*}
@@ -274,7 +306,7 @@
   
 \end{frame}
 
-\begin{frame}{Bayesian Inference}
+\begin{frame}{Likelihood function}
   Assuming stationary Gaussian noise, the likelihood function for a quasar light curve is
 
   \begin{equation*}
@@ -287,12 +319,38 @@
       \mathbf{d = n + m + s}
   \end{equation*}
 
-  wehre $\mathbf{n}$ is the noise vector, $\mathbf{m}$ accounts for the mean magnitude and $\mathbf{s}$ is the signal vector defined as 
+  where $\mathbf{n}$ is the noise vector, $\mathbf{m}$ accounts for the mean magnitude and $\mathbf{s}$ is the signal vector defined as 
 
   \begin{equation*}
       \mathbf{s}(t) = A\sin (2\pi f_0 t + \phi).
   \end{equation*}
   
+\end{frame}
+
+\begin{frame}{Covariance matrices}
+
+The noise covariance matrix is $\mathbf{C} = \mathbf{C}^w + \mathbf{C}^r$, where 
+
+\vspace{0.16cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      $\mathbf{C}^w_{ij} = (\nu \sigma_i)^2 \delta_{ij}$
+      \begin{itemize}
+        \item white noise matrix
+        \item $\sigma_i$: measurement uncertainty of $i$th observation
+        \item $\nu$: scale factor used to quantify over/under-estimation of measurement uncertainties
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      $\mathbf{C}^r_{ij} = \frac{1}{2} \hat{\sigma}^2\tau_0 \exp\left[ - \left(\frac{\tau_{ij}}{\tau_0} \right)^\gamma\right] \cos \left( \frac{2\pi \tau_{ij}}{T_q}\right)$ 
+      \begin{itemize}
+        \item red noise  $\times$ QPO covariance matrix
+        \item 
+        \item Posterior uncertainties
+      \end{itemize}
+    \end{column}
+  \end{columns}
+    
 \end{frame}
 
 \begin{frame}{Gaussian processes: prior predictive check}
