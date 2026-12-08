@@ -461,7 +461,7 @@
   \vfill
   \begin{block}{Uncertainty of $\ln B$}
     \small
-    Sampling error $\pm 0.1$--$0.2$ per $\ln Z$; different seeds scatter by up to $0.3$
+    Error $\pm 0.1$--$0.2$ per $\ln Z$; $\ln B$ varies by up to $0.4$ between seeds
     $\Rightarrow$ only $|\ln B| \gtrsim 1$ counts
   \end{block}
 \end{frame}
@@ -647,11 +647,16 @@
 \end{frame}
 
 \begin{frame}{Backup: seed test and white-noise scaling}
-  \small
+  \centering
+  \researchfigure{presentation/figures/seed_test.pdf}{4.5cm}\\[2pt]
+  {\scriptsize\color{Muted}Same fits with 4 dynesty seeds (1, 42, 101, 201); 500 live points, prior $\ln\hat\sigma^2 \sim \mathcal{U}(-6, 0)$.}
+  \vfill
+  \raggedright
+  \footnotesize
   \begin{itemize}
-    \setlength{\itemsep}{0.3em}
-    \item Same fit with 5 different seeds: $\ln Z$ scatters by 0.02--0.3, up to twice the dynesty error
-          $\Rightarrow$ only $|\ln B| \gtrsim 1$ is meaningful
+    \setlength{\itemsep}{0.15em}
+    \item $\ln Z$ scatters by 0.02--0.3 (std), up to twice the dynesty error;
+          $\ln B$ by up to 0.4 $\Rightarrow$ only $|\ln B| \gtrsim 1$ is meaningful
     \item Fitted noise scales for QNZ3\_54 (red noise, all data):
           $\nu_\text{ZTF} = 1.13$, \ $\nu_\text{Gaia} = 0.97$, \ $\nu_\text{CRTS} = 0.96$
           $\Rightarrow$ the quoted errors are about right
