@@ -207,46 +207,52 @@
 \section{The Data}
 \sectiondivider{The Data}
 
-\begin{frame}{Samples: 36 strong binary candidates}
-    \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.50\textwidth}
-      \small
-      \begin{itemize}
-        \setlength{\itemsep}{0.15em}
-        \item \citet{foustoul2025} searched quasar light curves from CRTS (2005--2016) and ZTF for sinusoidal modulation
-        \item \textbf{36 strong candidates}: similar period in both surveys
-        \item Claimed periods: 1057--2405\,d (2.9--6.6\,yr)
-        \item Redshifts $z \approx 0.4$--$3.4$, \ $\log M_\mathrm{BH} \approx 7.6$--$9.7$
-        \item Their own Bayes ratio $R = Z_\mathrm{DRW+sine}/Z_\mathrm{DRW}$:\\
-              $R<1$ for 30 of 36, \ $R>3$ only for 3
-      \end{itemize}
+\begin{frame}{Our two targets}
+  \small
+  \citet{foustoul2025} searched CRTS (2005--2016) and ZTF quasar light curves for sinusoids:
+  \textbf{36 strong candidates} with periods of 2.9--6.6\,yr, but with their own DRW test only 3 have $R > 3$.
+  \vspace{0.3cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{QNZ3\_54}
+        \footnotesize
+        \begin{itemize}
+          \item Second-strongest candidate of \citet{foustoul2025}
+          \item $\ln R = 1.25$, \ claimed period 4.8\,yr
+          \item Faint: $g \approx 18.8$\,mag
+        \end{itemize}
+      \end{block}
     \end{column}
-    \begin{column}{0.47\textwidth}
-      \centering
-      \researchfigure{figures/sample_periods.pdf}{3.8cm}\\[2pt]
-      {\scriptsize\color{Muted}Claimed periods compared with the ZTF and ZTF\,+\,Gaia baselines.}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{PG\,1302$-$102}
+        \footnotesize
+        \begin{itemize}
+          \item Best-known SMBHB candidate (Graham et al.\ 2015), period $\approx 5.2$\,yr
+          \item Analysed by \citet{zhu2020} $\Rightarrow$ test of our pipeline
+          \item Bright: $g \approx 15.0$\,mag
+        \end{itemize}
+      \end{block}
     \end{column}
   \end{columns}
-  \vfill
-  \begin{block}{Our question}
-    \small Is a periodic signal really needed, or does correlated red noise explain these light curves just as well?
-  \end{block}
 \end{frame}
-
 
 \begin{frame}{Surveys and baseline}
   \small
   \centering
-  \begin{tabular}{@{}llcccc@{}}
+  \begin{tabular}{@{}llccccc@{}}
     \toprule
-    Survey & Band & Years & Objects & Points / object & Median error \\
+             &      &       & \multicolumn{2}{c}{QNZ3\_54} & \multicolumn{2}{c}{PG\,1302$-$102} \\
+    \cmidrule(lr){4-5}\cmidrule(lr){6-7}
+    Survey   & Band & Years & Points & Error & Points & Error \\
     \midrule
-    CRTS     & V (unfiltered)    & 2005.3--2016.4 & 36 & 429 (166--821)       & 0.139 mag \\
-    Gaia DR4 & G (330--1050\,nm) & 2014.6--2020.1 & 36 & 72 (44--149)         & 0.013 mag \\
-    ZTF      & g (480\,nm)       & 2018.2--2025.8 & 36 & 512 (259--1965)      & 0.057 mag \\
+    CRTS     & V (clear)  & 2005.3--2016.3 & 411 & 0.15 & 326 + 87$^{*}$ & 0.06 / 0.01 \\
+    Gaia DR4 & G (broad) & 2014.6--2020.0 & 79  & 0.013 & 64  & 0.002 \\
+    ZTF      & g (480\,nm)       & 2018.2--2025.6 & 466 & 0.053 & 218 & 0.021 \\
+    \midrule
+    All      &                   & 20\,yr         & 956 &            & 695 & \\
     \bottomrule
   \end{tabular}\\[2pt]
-  {\scriptsize\color{Muted}Points: median (range) over the 36 candidates. CRTS: single exposures, $\sim$4 per night.}
+  {\scriptsize\color{Muted}Error: median quoted error in mag. CRTS: single exposures, $\sim$4 per night. $^{*}$ two CRTS telescopes.}
 
   \vspace{0.1cm}
   \begin{columns}[T,onlytextwidth]
@@ -255,9 +261,9 @@
       \textbf{Baseline}
       \begin{itemize}
         \setlength{\itemsep}{0.1em}
-        \item ZTF: 7.3\,yr $\Rightarrow$ only 1.1--2.5 cycles of the claimed periods
-        \item + Gaia DR4: 10.9\,yr (from 2014.6, overlaps ZTF)
-        \item + CRTS: 20\,yr $\Rightarrow$ 3--7 cycles
+        \item ZTF alone: 7.4\,yr $\Rightarrow$ $\sim$1.5 cycles of 5\,yr
+        \item Gaia DR4 bridges the CRTS--ZTF gap
+        \item All three: 20\,yr $\Rightarrow$ $\sim$4 cycles
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
@@ -265,7 +271,7 @@
       \begin{itemize}
         \setlength{\itemsep}{0.1em}
         \item ZTF: one source ID, flagged epochs removed
-        \item CRTS: all telescopes, blends removed, single exposures
+        \item CRTS: blends removed, single exposures
         \item $5\sigma$ clipping vs.\ a 30-day running median
         \item Own offset $m$ and noise scale $\nu$ per survey \emph{and} CRTS telescope
       \end{itemize}
