@@ -248,12 +248,14 @@ def read_crts(name: str, band="V", master_id: str | None = None, dataset_name: s
 def read_crts_all(name: str, band="V", **kwargs) -> list:
     """All CRTS light curves of name, one data set per MasterID (different Catalina telescopes have
     different exposures and error scales, so each gets its own offset m and noise scale nu).
-    The source with the most exposures is crts_<band>, further ones crts2_<band>, crts3_<band>, ..."""
+    The source with the most exposures is crts_<band>, further ones crts2_<band>, crts3_<band>, ...
+    (crtsexp_<band>, crtsexp2_<band>, ... for single exposures, bin_nightly=False)."""
     df = pd.read_csv(get_data_path(name, "crts"), dtype={"master_id": "string"})
     counts = df["master_id"].value_counts()          # most exposures first
+    base = "crts" if kwargs.get("bin_nightly", True) else "crtsexp"
     parts = []
     for k, master_id in enumerate(counts.index):
-        label = f"crts_{band}" if k == 0 else f"crts{k + 1}_{band}"
+        label = f"{base}_{band}" if k == 0 else f"{base}{k + 1}_{band}"
         parts.append(read_crts(name, band=band, master_id=master_id, dataset_name=label, **kwargs))
     return parts
 
@@ -281,7 +283,11 @@ def combine(name, parts):
 
 
 def load_lc(name: str, surveys=("ztf",), bands=("zg",), mask_outliers: bool = True, drop_noisy: bool = False,
-            window: float = 30.0, threshold: float = 5.0, min_neighbours: int = 5, crts_bin_nightly: bool = True):
+            window: float = 30.0, threshold: float = 5.0, min_neighbours: int = 5, crts_bin_nightly: bool = True,
+            crts_per_telescope: bool = False):
+    """crts_bin_nightly: one point per night (True) or single exposures (False).
+    crts_per_telescope: one CRTS data set per Catalina telescope (MasterID), each with its own offset m and noise
+    scale nu (True), or all telescopes combined into one data set as in Zhu & Thrane 2020 (False)."""
 
     if not isinstance(name, str):
         raise TypeError(f"name must be the target name as a string (e.g. path.stem), not {type(name).__name__}.")
@@ -295,7 +301,12 @@ def load_lc(name: str, surveys=("ztf",), bands=("zg",), mask_outliers: bool = Tr
         elif survey == "gaia_dr4":
             parts.append(read_gaia(name, band=band, release="dr4", mask_outliers=mask_outliers, window=window, threshold=threshold, min_neighbours=min_neighbours))
         elif survey == "crts":
-            parts.append(read_crts(name, band=band, mask_outliers=mask_outliers, window=window, threshold=threshold, min_neighbours=min_neighbours, bin_nightly=crts_bin_nightly))
+            crts_kwargs = dict(band=band, mask_outliers=mask_outliers, window=window, threshold=threshold,
+                               min_neighbours=min_neighbours, bin_nightly=crts_bin_nightly)
+            if crts_per_telescope:
+                parts.extend(read_crts_all(name, **crts_kwargs))
+            else:
+                parts.append(read_crts(name, **crts_kwargs))
         else:
             raise ValueError(f"Unknown survey '{survey}'. Choose from 'ztf','gaia_dr3', 'gaia_dr4' and 'crts'.")
 

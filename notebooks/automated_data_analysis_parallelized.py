@@ -21,7 +21,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 LIGHTCURVE_PATH = SCRIPT_DIR.parent / "data" / "lightcurves" / "ztf"
 RESULTS_PATH = SCRIPT_DIR.parent / "data" / "results"
 
-OBJECTS = ["PG 1302-102"] # list of objects to analyse (None if all)
+OBJECTS = ["J141425+171811", "QNZ3_54", "J133654+171040", "J122616+504205", "J092911+203708", "J152157+181018"] # list of objects to analyse (None if all)
 
 MODELS = ["red", "red_sine", "drw", "drw_sine", "red_qpo", "red_qpo_sine"]  # list of models used
 
@@ -42,7 +42,8 @@ OVERWRITE = False
 N_WOKRERS = 12
 MAKE_PLOTS = True
 CRTS_BIN_NIGHTLY = False
-SUMMARY_NAME = "summary_PG1302_table3.csv"
+CRTS_PER_TELESCOPE = True   # one CRTS data set (own m and nu) per Catalina telescope; False: all combined
+SUMMARY_NAME = "summary_foustoul_top6_unbinnend.csv"
 
 
 def config_label(surveys: tuple) -> str:
@@ -56,7 +57,7 @@ def run_fit(path: Path, model: str, surveys: tuple, bands: tuple, seed: int) -> 
     start = time.perf_counter()
     summary = {"target": path.stem, "config": config_label(surveys), "model": model, "seed": seed}
     try:
-        lc = load_lc(path.stem, surveys, bands, crts_bin_nightly=CRTS_BIN_NIGHTLY)
+        lc = load_lc(path.stem, surveys, bands, crts_bin_nightly=CRTS_BIN_NIGHTLY, crts_per_telescope=CRTS_PER_TELESCOPE)
         summary.update(datasets="+".join(lc.dataset_names), n=lc.n)
 
         result_file = get_result_path(lc, seed) / f"{model}_results.json"
@@ -81,7 +82,7 @@ def light_curve_size(path: Path, surveys: tuple, bands: tuple):
     """Number of points after cleaning, used to start the longest fits first.
     None if one of the data sets does not exist for this object (e.g. no CRTS data)."""
     try:
-        return load_lc(path.stem, surveys, bands, crts_bin_nightly=CRTS_BIN_NIGHTLY).n
+        return load_lc(path.stem, surveys, bands, crts_bin_nightly=CRTS_BIN_NIGHTLY, crts_per_telescope=CRTS_PER_TELESCOPE).n
     except FileNotFoundError:
         return None
 

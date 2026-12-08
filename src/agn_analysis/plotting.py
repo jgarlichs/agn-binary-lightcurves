@@ -160,7 +160,7 @@ def plot_corner_surveys(lc: AGNLC, model: str, seed: int = 42, params: list | No
                loc="upper right", frameon=False, fontsize="large", title=f"{lc.name}, {model}")
 
     if outfile is None:
-                outfile = PROJECT_ROOT.parent / "presentation" / "figures" / f"corner_{lc.name}_{'__'.join(datasets)}_{model}.pdf"
+        outfile = PROJECT_ROOT.parent / "presentation" / "figures" / f"corner_{lc.name}_{'__'.join(datasets)}_{model}.pdf"
     Path(outfile).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(outfile, bbox_inches="tight")
     if show:
