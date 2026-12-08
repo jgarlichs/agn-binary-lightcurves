@@ -258,12 +258,12 @@
     \toprule
     Survey & Band & Years & Objects & Points / object & Median error \\
     \midrule
-    CRTS     & V (unfiltered)    & 2005.3--2016.4 & 36 & 111 nights (43--206) & 0.070 mag \\
+    CRTS     & V (unfiltered)    & 2005.3--2016.4 & 36 & 429 (166--821)       & 0.139 mag \\
     Gaia DR4 & G (330--1050\,nm) & 2014.6--2020.1 & 36 & 72 (44--149)         & 0.013 mag \\
     ZTF      & g (480\,nm)       & 2018.2--2025.8 & 36 & 512 (259--1965)      & 0.057 mag \\
     \bottomrule
   \end{tabular}\\[2pt]
-  {\scriptsize\color{Muted}Points: median (range) over the 36 candidates. CRTS: nightly means of $\sim$4 exposures each.}
+  {\scriptsize\color{Muted}Points: median (range) over the 36 candidates. CRTS: single exposures, $\sim$4 per night.}
 
   \vspace{0.1cm}
   \begin{columns}[T,onlytextwidth]
@@ -282,7 +282,7 @@
       \begin{itemize}
         \setlength{\itemsep}{0.1em}
         \item ZTF: one source ID, flagged epochs removed
-        \item CRTS: all telescopes, blends removed, nightly means
+        \item CRTS: all telescopes, blends removed, single exposures
         \item $5\sigma$ clipping vs.\ a 30-day running median
         \item Own offset $m$ and noise scale $\nu$ per survey \emph{and} CRTS telescope
       \end{itemize}
@@ -372,10 +372,12 @@
   \end{tabular}
 \end{frame}
 
-\begin{frame}{Gaussian processes: prior predictive check}
-  % TODO: kernel k(tau) = 1/2 sigma^2 tau0 exp(-(tau/tau0)^gamma) (x cos(2 pi tau/Tq) for QPO), white noise (nu sigma_i)^2
-  % TODO: figure figures/prior_predictive_J102255+172155_ztf_g_red.pdf
-  % TODO: message: data typical under the prior (about half of the simulations vary more than the data)
+\begin{frame}{Prior predictive check}
+  \centering
+  \researchfigure{presentation/figures/prior_predictive_QNZ3_54_all_red.pdf}{5.2cm}\\[2pt]
+  {\scriptsize\color{Muted}Simulated at the observation times of QNZ3\_54; periodogram peak in 1.4--6.8\,yr \citep[period range of][]{foustoul2025}.}
+  \vfill
+  \small The data are typical under the prior: 18\,\% of the simulations scatter more, 18\,\% have a higher peak.
 \end{frame}
 
 \begin{frame}{Nested sampling}
@@ -469,38 +471,137 @@
 \sectiondivider{Results}
 
 
-\begin{frame}{J102255 with ZTF alone: a convincing period?}
-  % TODO: fitted red_sine model with posterior draws + residual panel (plot still to make)
-  % TODO: ln B(red_sine / red) = +2.26 +- 0.16 with ZTF only
+\begin{frame}{PG\,1302$-$102: does our pipeline reproduce \citet{zhu2020}?}
+  \centering
+  \small
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    $\ln B$ vs.\ red noise & \citet{zhu2020} & Our pipeline, & Our pipeline, \\
+                           & (their Table 3) & their data    & our CRTS data \\
+    \midrule
+    Red noise + sine          & 9.1 & 8.9 & 3.7 \\
+    DRW                       & 1.3 & 1.1 & 1.6 \\
+    DRW + sine                & 6.1 & 6.1 & 3.8 \\
+    Red noise $\times$ QPO        & 9.3 & 9.3 & \textbf{6.3} \\
+    Red noise $\times$ QPO + sine & 9.2 & 9.3 & 5.5 \\
+    \bottomrule
+  \end{tabular}\\[2pt]
+  {\scriptsize\color{Muted}CRTS only. Uncertainty of each $\ln B$: $\pm 0.2$--$0.3$.}
+
+  \vspace{0.25cm}
+  \raggedright
+  \begin{itemize}
+    \setlength{\itemsep}{0.15em}
+    \item Same light curve, priors and sampler (their $m$, $\nu$ fixed): agreement within 0.2
+    \item Our CRTS data (414 exposures, 2005--2016) with its own $\nu$ per telescope:
+          sine evidence drops from 9 to 4, a quasi-periodic signal fits best
+    \item Adding Gaia DR4 + ZTF: sine $-0.4$, QPO $+1.2$
+  \end{itemize}
 \end{frame}
 
-\begin{frame}{Posterior: a sharp 2.9-year period}
-  % TODO: corner plot of red_sine (ZTF only), shared parameters only
-  % TODO: T0 = 2.87 [2.79, 2.96] yr, A = 0.15 [0.12, 0.17] mag; Foustoul: 3.66 yr
+\begin{frame}{QNZ3\_54: second-strongest candidate of \citet{foustoul2025}}
+  \centering
+  \researchfigure{presentation/figures/lc_QNZ3_54_all_red_sine.pdf}{5.3cm}\\[2pt]
+  {\scriptsize\color{Muted}Maximum-likelihood fit of red noise + sine; surveys shifted to the ZTF system by their fitted offsets $m$.}
+  \vfill
+  \footnotesize
+  \textbf{Foustoul et al.:} $\ln R = 1.25$, $P = 4.8$\,yr \hfill
+  \textbf{Our data:} 466 ZTF + 79 Gaia + 411 CRTS points, 20.4\,yr
+\end{frame}
+
+\begin{frame}{QNZ3\_54: the evidence depends on noise model and data}
+  \centering
+  \small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    $\ln B$ & CRTS & CRTS + DR4 & ZTF + CRTS & ZTF + DR4 + CRTS \\
+    \midrule
+    DRW + sine vs.\ DRW             & \textbf{+2.47} & +0.80 & \textbf{+2.32} & +0.14 \\
+    Red noise + sine vs.\ red noise & +1.96          & $-0.59$ & $-0.81$      & $-0.81$ \\
+    DRW vs.\ red noise              & $-0.63$        & $-2.03$ & $-2.62$      & $-2.18$ \\
+    \midrule
+    $\gamma$ (red noise)            & 1.59 & 1.40 & 1.48 & 1.37 \\
+    \bottomrule
+  \end{tabular}\\[2pt]
+  {\scriptsize\color{Muted}Uncertainty of each $\ln B$: $\pm 0.2$. DR4: Gaia DR4.}
+
+  \vspace{0.3cm}
+  \raggedright
+  \begin{itemize}
+    \setlength{\itemsep}{0.2em}
+    \item In Foustoul's setup (DRW, ZTF + CRTS) we find their signal: $\ln B = +2.3$
+    \item But $\gamma \approx 1.4$: the DRW ($\gamma = 1$) is disfavoured, and with free $\gamma$ the sine is not needed
+    \item Gaia DR4 fills the gap between CRTS and ZTF: even with DRW, $\ln B \approx 0$
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{QNZ3\_54: posteriors of amplitude and period}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \researchfigure{presentation/figures/corner_QNZ3_54_configs_drw_sine.pdf}{5.2cm}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \researchfigure{presentation/figures/corner_QNZ3_54_configs_red_sine.pdf}{5.2cm}
+    \end{column}
+  \end{columns}
+  \vfill
+  \small
+  \begin{itemize}
+    \setlength{\itemsep}{0.1em}
+    \item DRW: sharp period of 4.2--4.4\,yr in every data set, but $A$ shrinks from 0.17 to 0.11\,mag
+    \item Red noise: with all data the period spreads out (68\,\%: 4.1--8.8\,yr) and $A \to 0.08$\,mag
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{Posterior predictive: red noise reproduces the peak}
-  % TODO: figure figures/posterior_predictive_J102255+172155_ztf_g_red.pdf
-  % TODO: highest periodogram peak (2.9 yr) reached by 15% of red-noise simulations
+  \centering
+  \researchfigure{presentation/figures/posterior_predictive_QNZ3_54_all_red.pdf}{5.2cm}\\[2pt]
+  {\scriptsize\color{Muted}Simulated from the posterior of the red-noise model without sine.}
+  \vfill
+  \small 80\,\% of the red-noise simulations reach the 4.4-yr peak of the data $\Rightarrow$ no sine needed.
 \end{frame}
 
-\begin{frame}{Longer baselines remove the evidence}
-  % TODO: table / plot ln B(red_sine / red): ZTF | +Gaia | +CRTS  (+- 0.13-0.21)
-  % TODO: J102255 +2.26 | -0.46 | -1.02;  J082926 -0.23 | -0.16 | -1.24
-  % TODO: J104941 -0.70 | +0.18 | -0.75;  UM234   -0.68 | -0.04 | -1.00
-  % TODO: amplitude A shrinks, e.g. J102255 0.15 -> 0.07 mag
-\end{frame}
+\begin{frame}{Same pattern for the top 6 of \citet{foustoul2025}}
+  \centering
+  \small
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+            & Foustoul & \multicolumn{2}{c}{DRW + sine vs.\ DRW} & \multicolumn{2}{c}{Red + sine vs.\ red} & \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+    Object  & $\ln R$ & ZTF + CRTS & all data & ZTF + CRTS & all data & $\gamma$ \\
+    \midrule
+    J141425 & 2.06 & $-0.35$        & $-0.46$ & $-0.25$        & +0.20   & 0.9 \\
+    QNZ3\_54 & 1.25 & \textbf{+2.32} & +0.14   & $-0.81$        & $-0.81$ & 1.4 \\
+    J133654 & 1.14 & \textbf{+2.58} & +0.45   & $-0.75$        & $-1.95$ & 1.5 \\
+    J122616 & 0.67 & $-0.84$        & $-2.01$ & $-1.14$        & $-0.11$ & 0.6 \\
+    J092911 & 0.31 & $-0.46$        & $-0.67$ & $-0.98$        & $-0.74$ & 1.2 \\
+    J152157 & 0.10 & \textbf{+1.83} & $-0.22$ & \textbf{+3.38} & +0.10   & 1.1 \\
+    \bottomrule
+  \end{tabular}\\[2pt]
+  {\scriptsize\color{Muted}All data: ZTF + Gaia DR4 + CRTS. Uncertainty of each $\ln B$: $\pm 0.25$.}
 
-\begin{frame}{Whole sample and comparison with Foustoul et al.}
-  % TODO: ln B for all targets vs. Foustoul's R (no correlation, Spearman 0.09)
-  % TODO: differences: DRW (gamma = 1) vs. free gamma, QPO as alternative, baseline
+  \vspace{0.3cm}
+  \raggedright
+  \begin{itemize}
+    \setlength{\itemsep}{0.15em}
+    \item Signals appear only with a DRW noise model or without Gaia DR4
+    \item With all data, no candidate reaches $\ln B > 0.5$
+  \end{itemize}
 \end{frame}
-
 
 \section{Conclusions}
 \begin{frame}{Conclusions and outlook}
-  % TODO: no strong candidate; apparent periods consistent with red noise once the baseline grows
-  % TODO: outlook: red-noise simulations (false-alarm rate), Gaia DR4 (2014-2020, overlaps ZTF), prior sensitivity
+  \begin{itemize}
+    \setlength{\itemsep}{0.3em}
+    \item Our pipeline reproduces the Bayes factors of \citet{zhu2020} for PG\,1302$-$102
+    \item Periodic signals in Foustoul's top candidates appear only with a DRW noise model or a shorter baseline
+    \item With a free red-noise slope and 20\,yr of ZTF + Gaia DR4 + CRTS: no evidence for a sine
+    \item Consistent with \citet{elbadry2025}: Gaia-selected periodic AGN fail to predict ZTF
+  \end{itemize}
+  \vspace{0.2cm}
+  \textbf{Outlook:} all 36 candidates; red-noise simulations for false-alarm rates; QPO models for PG\,1302$-$102
   \vfill
   {\large\bfseries\color{AstroCyan}Thank you! \qquad Questions?}
 \end{frame}
@@ -513,15 +614,8 @@
 
 \appendix
 \begin{frame}{Backup: GP kernels}
-  % TODO: figure figures/kernel_examples.pdf
-\end{frame}
-
-\begin{frame}{Backup: J131626 and the QPO kernel}
-  % TODO: ln B(red_qpo / red) = +4.68, but gamma = 0.11 at the prior edge and nu = 0.5: kernel cusp acts as white noise
-\end{frame}
-
-\begin{frame}{Backup: prior sensitivity of the Bayes factors}
-  % TODO: T0 range 10 -> 5 yr or A range 0.5 -> 0.25 mag shifts ln B by up to about 0.7
+  \centering
+  \researchfigure{presentation/figures/kernel_examples.pdf}{6.2cm}
 \end{frame}
 
 \begin{frame}{Backup: CRTS telescopes and binning}
@@ -545,17 +639,40 @@
   \begin{itemize}
     \setlength{\itemsep}{0.2em}
     \item A single $\nu$ for both cannot fit $\Rightarrow$ own offset $m$ and noise scale $\nu$ per telescope
-    \item \citet{zhu2020} fit both as one data set, unbinned; nightly binning follows \citet{foustoul2025}
-    \item Robustness check: unbinned exposures for the strongest candidates
+    \item We fit single exposures like \citet{zhu2020} (who use one $\nu$ for both telescopes)
+    \item \citet{foustoul2025} use nightly means; for their top 6 this gives similar $\ln B$
   \end{itemize}
 \end{frame}
 
 \begin{frame}{Backup: seed test and white-noise scaling}
-  % TODO: ln Z scatter between seeds 0.03-0.07; nu_ZTF 0.83-0.94, nu_Gaia 1.3-1.5, nu_CRTS 0.5-1.1
+  \small
+  \begin{itemize}
+    \setlength{\itemsep}{0.3em}
+    \item Same fit with 5 different seeds: $\ln Z$ scatters by 0.02--0.3, up to twice the dynesty error
+          $\Rightarrow$ only $|\ln B| \gtrsim 1$ is meaningful
+    \item Fitted noise scales for QNZ3\_54 (red noise, all data):
+          $\nu_\text{ZTF} = 1.13$, \ $\nu_\text{Gaia} = 0.97$, \ $\nu_\text{CRTS} = 0.96$
+          $\Rightarrow$ the quoted errors are about right
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{Backup: priors}
-  % TODO: prior table (Zhu & Thrane 2020, prior b)
+  \centering
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Parameter & Prior & Note \\
+    \midrule
+    $m$ (per data set)          & $\mathcal{U}(\tilde m - 1,\ \tilde m + 1)$ & $\tilde m$: median magnitude \\
+    $\nu$ (per data set)        & $\mathcal{U}(0.1,\ 2)$ & scales the quoted errors \\
+    $\ln \hat\sigma^2$          & $\mathcal{U}(-12,\ 0)$ & as \citet{zhu2020} \\
+    $\ln (\tau_0/\text{yr})$    & $\mathcal{U}(-4,\ 4)$ & $\tau_0$ = 7\,d -- 55\,yr \\
+    $\gamma$                    & $\mathcal{U}(0.05,\ 2)$ & $\gamma = 1$: DRW \\
+    $A$                         & $\mathcal{U}(0,\ 0.5)$\,mag & \\
+    $\phi$                      & $\mathcal{U}(0,\ 2\pi)$ & periodic \\
+    $T_0$, $T_q$                & $\mathcal{U}(0.3,\ 10)$\,yr & \\
+    \bottomrule
+  \end{tabular}
 \end{frame}
 
 \begin{frame}{Todos}
