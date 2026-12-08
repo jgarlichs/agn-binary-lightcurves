@@ -258,31 +258,33 @@
     \toprule
     Survey & Band & Years & Objects & Points / object & Median error \\
     \midrule
-    CRTS     & V (unfiltered)    & 2005--2016     & 11 & 20 (nightly bins) & 0.014 mag \\
-    Gaia DR4 & G (330--1050\,nm) & 2014.6--2020.0 & 36 & 71 (44--149)      & 0.013 mag \\
-    ZTF      & g (480\,nm)       & 2018.2--2025.8 & 36 & 493 (218--1965)   & 0.057 mag \\
+    CRTS     & V (unfiltered)    & 2005.3--2016.4 & 36 & 111 nights (43--206) & 0.070 mag \\
+    Gaia DR4 & G (330--1050\,nm) & 2014.6--2020.1 & 36 & 72 (44--149)         & 0.013 mag \\
+    ZTF      & g (480\,nm)       & 2018.2--2025.8 & 36 & 512 (259--1965)      & 0.057 mag \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}\\[2pt]
+  {\scriptsize\color{Muted}Points: median (range) over the 36 candidates. CRTS: nightly means of $\sim$4 exposures each.}
 
-  \vspace{0.35cm}
+  \vspace{0.1cm}
   \begin{columns}[T,onlytextwidth]
+    \footnotesize
     \begin{column}{0.48\textwidth}
       \textbf{Baseline}
       \begin{itemize}
         \setlength{\itemsep}{0.1em}
-        \item ZTF: 7.3\,yr $\Rightarrow$ only 1--2.5 cycles of the claimed periods
-        \item + Gaia DR4: 10.9\,yr (independent data \emph{before} ZTF)
-        \item + CRTS: 17--20\,yr, but only 11 objects
+        \item ZTF: 7.3\,yr $\Rightarrow$ only 1.1--2.5 cycles of the claimed periods
+        \item + Gaia DR4: 10.9\,yr (from 2014.6, overlaps ZTF)
+        \item + CRTS: 20\,yr $\Rightarrow$ 3--7 cycles
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
       \textbf{Preparation}
       \begin{itemize}
         \setlength{\itemsep}{0.1em}
-        \item ZTF: one light curve per object, bad epochs removed
-        \item CRTS: nightly averages
-        \item $5\sigma$ clipping against a 30-day running median
-        \item Joint fit: offset $m$ and noise scale $\nu$ per survey
+        \item ZTF: one source ID, flagged epochs removed
+        \item CRTS: all telescopes, blends removed, nightly means
+        \item $5\sigma$ clipping vs.\ a 30-day running median
+        \item Own offset $m$ and noise scale $\nu$ per survey \emph{and} CRTS telescope
       \end{itemize}
     \end{column}
   \end{columns}
@@ -322,35 +324,78 @@
   where $\mathbf{n}$ is the noise vector, $\mathbf{m}$ accounts for the mean magnitude and $\mathbf{s}$ is the signal vector defined as 
 
   \begin{equation*}
-      \mathbf{s}(t) = A\sin (2\pi f_0 t + \phi).
+      \mathbf{s}(t) = A\sin (2\pi t / T_0 + \phi).
   \end{equation*}
   
 \end{frame}
 
-\begin{frame}{Covariance matrices}
+\begin{frame}{Noise covariance matrix}
+  \vspace{0.1cm}
+  \centering
+  $\displaystyle
+  C_{ij} =
+  \underbrace{(\nu\,\sigma_i)^2\,\delta_{ij}}_{\textstyle\color{AstroCyan}\text{white noise}}
+  \;+\;
+  \underbrace{\tfrac{1}{2}\hat\sigma^2\tau_0\,
+      \exp\!\Big[-\Big(\frac{\tau_{ij}}{\tau_0}\Big)^{\gamma}\Big]}_{\textstyle\color{AstroCyan}\text{red noise}}
+  \;\times\;
+  \underbrace{\cos\!\Big(\frac{2\pi\tau_{ij}}{T_q}\Big)}_{\textstyle\color{StarGold}\text{QPO (optional)}}
+  ,\qquad \tau_{ij} = |t_i - t_j|$
 
-The noise covariance matrix is $\mathbf{C} = \mathbf{C}^w + \mathbf{C}^r$, where 
-
-\vspace{0.16cm}
+  \vspace{0.35cm}
+  \raggedright
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      $\mathbf{C}^w_{ij} = (\nu \sigma_i)^2 \delta_{ij}$
+    \small
+    \begin{column}{0.31\textwidth}
+      \textbf{\color{AstroCyan}White noise}
       \begin{itemize}
-        \item white noise matrix
-        \item $\sigma_i$: measurement uncertainty of $i$th observation
-        \item $\nu$: scale factor used to quantify over/under-estimation of measurement uncertainties
+        \setlength{\itemsep}{0.15em}
+        \item $\sigma_i$: quoted error of point $i$
+        \item $\nu$: rescales the errors,\\ one per survey
+        \item uncorrelated between epochs
       \end{itemize}
     \end{column}
-    \begin{column}{0.48\textwidth}
-      $\mathbf{C}^r_{ij} = \frac{1}{2} \hat{\sigma}^2\tau_0 \exp\left[ - \left(\frac{\tau_{ij}}{\tau_0} \right)^\gamma\right] \cos \left( \frac{2\pi \tau_{ij}}{T_q}\right)$ 
+    \begin{column}{0.33\textwidth}
+      \textbf{\color{AstroCyan}Red noise}
       \begin{itemize}
-        \item red noise  $\times$ QPO covariance matrix
-        \item 
-        \item Posterior uncertainties
+        \setlength{\itemsep}{0.15em}
+        \item $\hat\sigma^2$: variability amplitude
+        \item $\tau_0$: correlation time
+        \item $\gamma$: smoothness;\\ $\gamma = 1$: damped random walk
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \textbf{\color{StarGold}Quasi-periodic}
+      \begin{itemize}
+        \setlength{\itemsep}{0.15em}
+        \item $T_q$: period of the oscillation
+        \item correlated, but phase and amplitude drift
       \end{itemize}
     \end{column}
   \end{columns}
-    
+
+  \vfill
+  {\small\color{Muted}Strictly periodic signal: not in $\mathbf{C}$, but in the mean, $\mathbf{d} = \mathbf{m} + \mathbf{s} + \mathbf{n}$ with $s(t) = A\sin(2\pi t/T_0 + \phi)$.}
+\end{frame}
+
+\begin{frame}{Models we compare}
+  \centering
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Model & Mean & Covariance \\
+    \midrule
+    DRW              & $m$     & white + red, $\gamma = 1$ \\
+    Red noise        & $m$     & white + red, $\gamma$ free \\
+    Red noise + sine & $m + s(t)$ & white + red \\
+    Red noise $\times$ QPO & $m$ & white + red $\times \cos$ \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.4cm}
+  \begin{block}{Bayes factor}
+    \centering $\ln B = \ln Z_\text{signal} - \ln Z_\text{noise only}$,
+    \quad e.g.\ red noise + sine vs.\ red noise
+  \end{block}
 \end{frame}
 
 \begin{frame}{Gaussian processes: prior predictive check}
@@ -423,8 +468,30 @@ The noise covariance matrix is $\mathbf{C} = \mathbf{C}^w + \mathbf{C}^r$, where
   % TODO: T0 range 10 -> 5 yr or A range 0.5 -> 0.25 mag shifts ln B by up to about 0.7
 \end{frame}
 
-\begin{frame}{Backup: CRTS coverage and ecliptic latitude}
-  % TODO: all 9 targets with |beta| <= 10 deg have CRTS data, only 2 of 22 with |beta| >= 15 deg
+\begin{frame}{Backup: CRTS telescopes and binning}
+  \small
+  \begin{itemize}
+    \setlength{\itemsep}{0.2em}
+    \item One quasar can have several CRTS source IDs, one per Catalina telescope (9 of our 36 candidates have two)
+    \item Their error bars are calibrated differently, e.g.\ PG\,1302$-$102:
+  \end{itemize}
+  \vspace{0.1cm}
+  \centering
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    CRTS source & Exposures & Quoted error & Scatter within a night \\
+    \midrule
+    1009070015357 & 326 & 0.058 mag & 0.013 mag \ ($\nu \approx 0.22$) \\
+    2010179006026 &  88 & 0.013 mag & 0.015 mag \ ($\nu \approx 1.1$) \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.15cm}
+  \begin{itemize}
+    \setlength{\itemsep}{0.2em}
+    \item A single $\nu$ for both cannot fit $\Rightarrow$ own offset $m$ and noise scale $\nu$ per telescope
+    \item \citet{zhu2020} fit both as one data set, unbinned; nightly binning follows \citet{foustoul2025}
+    \item Robustness check: unbinned exposures for the strongest candidates
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{Backup: seed test and white-noise scaling}
