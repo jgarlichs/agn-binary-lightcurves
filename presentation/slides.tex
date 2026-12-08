@@ -308,27 +308,6 @@
   
 \end{frame}
 
-\begin{frame}{Likelihood function}
-  Assuming stationary Gaussian noise, the likelihood function for a quasar light curve is
-
-  \begin{equation*}
-      \boxed{\displaystyle\mathcal{L}(\mathbf{d}| \Vec{\theta}_n, \Vec{\theta}_s, m) = \frac{1}{\sqrt{(2\pi)^N |\mathbf{C}|}} \exp \left[ -\frac{1}{2} (\mathbf{d - m - s})^\top \mathbf{C}^{-1} (\mathbf{d - m - s)} \right]}
-  \end{equation*}
-
-  We model $\mathbf{d}$ as
-
-  \begin{equation*}
-      \mathbf{d = n + m + s}
-  \end{equation*}
-
-  where $\mathbf{n}$ is the noise vector, $\mathbf{m}$ accounts for the mean magnitude and $\mathbf{s}$ is the signal vector defined as 
-
-  \begin{equation*}
-      \mathbf{s}(t) = A\sin (2\pi t / T_0 + \phi).
-  \end{equation*}
-  
-\end{frame}
-
 \begin{frame}{Noise covariance matrix}
   \vspace{0.1cm}
   \centering
