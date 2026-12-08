@@ -195,12 +195,12 @@
 
 
 \begin{frame}{Motivation}
-    \centering
-  \researchfigure{presentation/figures/raw_lc_QNZ_54.png}{5.2cm}\\[2pt]
-  {\scriptsize\color{Muted}Plot of the observed light curve for QNZ3\_54 from CRTS, Gaia and ZTF.}
+  \centering
+  \researchfigure{presentation/figures/raw_lc_QNZ3_54.pdf}{4.6cm}\\[2pt]
+  {\scriptsize\color{Muted}QNZ3\_54: 956 observations from CRTS, Gaia DR4 and ZTF over 20 years (no offsets between surveys).}
   \vfill
   \begin{block}{Our question}
-      Does the light curve of QNZ3\_54 have a sinusoidal modulation or is just red noise?
+    Is there a periodic (sinusoidal) signal in this light curve, or is it just red noise?
   \end{block}
 \end{frame}
 
@@ -360,7 +360,7 @@
   \researchfigure{presentation/figures/prior_predictive_QNZ3_54_all_red.pdf}{5.2cm}\\[2pt]
   {\scriptsize\color{Muted}1000 data sets simulated from the prior at the observation times of QNZ3\_54; peak searched in 1.4--6.8\,yr.}
   \vfill
-  \small Broad prior, but the data are plausible: 18\,\% of the simulations scatter more, 18\,\% have a higher peak.
+  \small The data are typical for the prior: 35\,\% of the simulations scatter more, 34\,\% have a higher peak.
 \end{frame}
 
 \begin{frame}{Nested sampling}
@@ -499,20 +499,20 @@
     \toprule
     $\ln B$ & CRTS & CRTS + DR4 & ZTF + CRTS & ZTF + DR4 + CRTS \\
     \midrule
-    DRW + sine vs.\ DRW             & \textbf{+2.47} & +0.80 & \textbf{+2.32} & +0.14 \\
-    Red noise + sine vs.\ red noise & +1.96          & $-0.59$ & $-0.81$      & $-0.81$ \\
-    DRW vs.\ red noise              & $-0.63$        & $-2.03$ & $-2.62$      & $-2.18$ \\
+    DRW + sine vs.\ DRW             & \textbf{+2.40} & +0.87 & \textbf{+1.92} & +0.15 \\
+    Red noise + sine vs.\ red noise & +1.76          & $-0.03$ & $-0.31$      & $-0.92$ \\
+    DRW vs.\ red noise              & $-0.82$        & $-1.70$ & $-2.41$      & $-2.56$ \\
     \midrule
-    $\gamma$ (red noise)            & 1.59 & 1.40 & 1.48 & 1.37 \\
+    $\gamma$ (red noise)            & 1.60 & 1.40 & 1.48 & 1.37 \\
     \bottomrule
   \end{tabular}\\[2pt]
-  {\scriptsize\color{Muted}Uncertainty of each $\ln B$: $\pm 0.2$. DR4: Gaia DR4.}
+  {\scriptsize\color{Muted}Uncertainty of each $\ln B$: $\pm 0.2$. DR4: Gaia DR4. Prior $\ln\hat\sigma^2 \sim \mathcal{U}(-6, 0)$.}
 
   \vspace{0.3cm}
   \raggedright
   \begin{itemize}
     \setlength{\itemsep}{0.2em}
-    \item In Foustoul's setup (DRW, ZTF + CRTS) we find their signal: $\ln B = +2.3$
+    \item In Foustoul's setup (DRW, ZTF + CRTS) we find their signal: $\ln B = +1.9$
     \item But $\gamma \approx 1.4$: the DRW ($\gamma = 1$) is disfavoured, and with free $\gamma$ the sine is not needed
     \item Gaia DR4 fills the gap between CRTS and ZTF: even with DRW, $\ln B \approx 0$
   \end{itemize}
@@ -534,7 +534,7 @@
   \begin{itemize}
     \setlength{\itemsep}{0.1em}
     \item DRW: sharp period of 4.2--4.4\,yr in every data set, but $A$ shrinks from 0.17 to 0.11\,mag
-    \item Red noise: with all data the period spreads out (68\,\%: 4.1--8.8\,yr) and $A \to 0.08$\,mag
+    \item Red noise: with all data the period spreads out (68\,\%: 4.2--8.7\,yr) and $A \to 0.08$\,mag
   \end{itemize}
 \end{frame}
 
@@ -543,7 +543,7 @@
   \researchfigure{presentation/figures/posterior_predictive_QNZ3_54_all_red.pdf}{5.2cm}\\[2pt]
   {\scriptsize\color{Muted}Simulated from the posterior of the red-noise model without sine.}
   \vfill
-  \small 80\,\% of the red-noise simulations reach the 4.4-yr peak of the data $\Rightarrow$ no sine needed.
+  \small 82\,\% of the red-noise simulations reach the 4.4-yr peak of the data $\Rightarrow$ no sine needed.
 \end{frame}
 
 \begin{frame}{Same pattern for the top 6 of \citet{foustoul2025}}
@@ -563,7 +563,7 @@
     J152157 & 0.10 & \textbf{+1.83} & $-0.22$ & \textbf{+3.38} & +0.10   & 1.1 \\
     \bottomrule
   \end{tabular}\\[2pt]
-  {\scriptsize\color{Muted}All data: ZTF + Gaia DR4 + CRTS. Uncertainty of each $\ln B$: $\pm 0.25$.}
+  {\scriptsize\color{Muted}All data: ZTF + Gaia DR4 + CRTS. Uncertainty of each $\ln B$: $\pm 0.25$. Prior $\ln\hat\sigma^2 \sim \mathcal{U}(-12, 0)$.}
 
   \vspace{0.3cm}
   \raggedright
@@ -648,14 +648,16 @@
     \midrule
     $m$ (per data set)          & $\mathcal{U}(\tilde m - 1,\ \tilde m + 1)$ & $\tilde m$: median magnitude \\
     $\nu$ (per data set)        & $\mathcal{U}(0.1,\ 2)$ & scales the quoted errors \\
-    $\ln \hat\sigma^2$          & $\mathcal{U}(-12,\ 0)$ & as \citet{zhu2020} \\
+    $\ln \hat\sigma^2$          & $\mathcal{U}(-6,\ 0)$ & rms 0.035--0.7\,mag at $\tau_0 = 1$\,yr$^{*}$ \\
     $\ln (\tau_0/\text{yr})$    & $\mathcal{U}(-4,\ 4)$ & $\tau_0$ = 7\,d -- 55\,yr \\
     $\gamma$                    & $\mathcal{U}(0.05,\ 2)$ & $\gamma = 1$: DRW \\
     $A$                         & $\mathcal{U}(0,\ 0.5)$\,mag & \\
     $\phi$                      & $\mathcal{U}(0,\ 2\pi)$ & periodic \\
     $T_0$, $T_q$                & $\mathcal{U}(0.3,\ 10)$\,yr & \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}\\[4pt]
+  {\scriptsize\color{Muted}$^{*}$ rms $= \sqrt{\hat\sigma^2\tau_0/2}$; the lower edge is about the photometric precision.
+  PG\,1302$-$102 and the top-6 table use $\mathcal{U}(-12, 0)$ as \citet{zhu2020}; for QNZ3\_54 this changes $\ln B$ by $\lesssim 0.5$.}
 \end{frame}
 
 \begin{frame}{Todos}
