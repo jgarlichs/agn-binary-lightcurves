@@ -370,12 +370,6 @@
     Red noise $\times$ QPO & $m$ & white + red $\times \cos$ \\
     \bottomrule
   \end{tabular}
-
-  \vspace{0.4cm}
-  \begin{block}{Bayes factor}
-    \centering $\ln B = \ln Z_\text{signal} - \ln Z_\text{noise only}$,
-    \quad e.g.\ red noise + sine vs.\ red noise
-  \end{block}
 \end{frame}
 
 \begin{frame}{Gaussian processes: prior predictive check}
@@ -384,9 +378,91 @@
   % TODO: message: data typical under the prior (about half of the simulations vary more than the data)
 \end{frame}
 
-\begin{frame}{Nested sampling and Bayes factors}
-  % TODO: Z = int L dX, live points, shrinking prior volume (lecture week 6); dynesty (dynamic, 500 live points)
-  % TODO: ln B = ln Z_1 - ln Z_2; Kass & Raftery scale 1 / 3 / 5; seed test: scatter of ln Z 0.03-0.07
+\begin{frame}{Nested sampling}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \small
+      Evidence as a 1D integral over the prior volume $X$:
+      \[
+        Z = \int \mathcal{L}(\mathbf{d}\,|\,\bm\theta)\,\pi(\bm\theta)\,\mathrm{d}\bm\theta
+          = \int_0^1 \mathcal{L}(X)\,\mathrm{d}X
+      \]
+      \vspace{-0.35cm}
+      \begin{enumerate}
+        \setlength{\itemsep}{0.15em}
+        \item Draw $N$ \emph{live points} from the prior \citep{skilling2006}
+        \item Remove the point with the lowest $\mathcal{L}_i$;
+              prior volume shrinks, $X_i \approx e^{-i/N}$
+        \item Replace it by a new prior draw with $\mathcal{L} > \mathcal{L}_i$
+        \item $Z \approx \sum_i \mathcal{L}_i\,\Delta X_i$; \ posterior weights $\mathcal{L}_i \Delta X_i / Z$
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \centering
+      \begin{tikzpicture}[x=4.9cm,y=2.3cm]
+        \foreach \xa/\xb in {1/0.607,0.607/0.368,0.368/0.223,0.223/0.135,0.135/0.082,0.082/0.050} {
+          \pgfmathsetmacro{\h}{exp(-3.2*sqrt(\xa))}
+          \fill[AstroCyan!18] (\xb,0) rectangle (\xa,\h);
+          \draw[AstroCyan!60,line width=0.4pt] (\xb,0) rectangle (\xa,\h);
+        }
+        \draw[SpaceNavy,line width=1.1pt,domain=0.004:1,samples=120,smooth]
+          plot (\x,{exp(-3.2*sqrt(\x))});
+        \draw[-{Stealth[length=2mm]},Ink] (0,0) -- (1.07,0);
+        \draw[-{Stealth[length=2mm]},Ink] (0,0) -- (0,1.08) node[right,font=\scriptsize] {$\mathcal{L}(X)$};
+        \node[below,font=\scriptsize] at (0,0) {0};
+        \node[below,font=\scriptsize] at (1,0) {1};
+        \node[below,font=\scriptsize] at (0.5,0) {prior volume $X$};
+        \draw[-{Stealth[length=1.6mm]},StarGold!90!black,line width=0.9pt]
+          (0.80,0.32) -- (0.45,0.32) node[midway,above,font=\scriptsize,text=Ink] {shrinks};
+      \end{tikzpicture}\\[2pt]
+      {\scriptsize\color{Muted}Each removed point adds one strip $\mathcal{L}_i\,\Delta X_i$ to $Z$.}
+    \end{column}
+  \end{columns}
+  \vfill
+  \begin{block}{Our setup}
+    \small
+    \texttt{dynesty} \citep{speagle2020}: 500 live points + up to 5 batches for the posterior, stop at $\Delta\ln Z < 0.01$
+  \end{block}
+\end{frame}
+
+\begin{frame}{Bayes factors}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \small
+      \[
+        \underbrace{\frac{P(M_1\,|\,\mathbf{d})}{P(M_2\,|\,\mathbf{d})}}_{\text{posterior odds}}
+        = \underbrace{\frac{Z_1}{Z_2}}_{B_{12}}
+          \times \underbrace{\frac{P(M_1)}{P(M_2)}}_{\text{prior odds}\,=\,1}
+      \]
+      \textbf{Built-in Occam's razor}
+      \begin{itemize}
+        \setlength{\itemsep}{0.15em}
+        \item $Z$ averages $\mathcal{L}$ over the whole prior
+        \item A sine ($A$, $T_0$, $\phi$) only wins if it improves the fit enough to pay for its prior volume
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \centering
+      \small
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        $\ln B_{12}$ & Evidence for $M_1$ \\
+        \midrule
+        $< 1$    & barely worth mentioning \\
+        $1$--$3$ & positive \\
+        $3$--$5$ & strong \\
+        $> 5$    & very strong \\
+        \bottomrule
+      \end{tabular}\\[3pt]
+      {\scriptsize\color{Muted}Scale of \citet{kass1995}}
+    \end{column}
+  \end{columns}
+  \vfill
+  \begin{block}{Uncertainty of $\ln B$}
+    \small
+    Sampling error $\pm 0.1$--$0.2$ per $\ln Z$; different seeds scatter by up to $0.3$
+    $\Rightarrow$ only $|\ln B| \gtrsim 1$ counts
+  \end{block}
 \end{frame}
 
 \section{Results}
