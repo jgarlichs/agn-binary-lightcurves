@@ -227,7 +227,7 @@
       \begin{block}{PG\,1302$-$102}
         \footnotesize
         \begin{itemize}
-          \item Best-known SMBHB candidate (Graham et al.\ 2015), period $\approx 5.2$\,yr
+          \item Best-known SMBHB candidate \citep{graham2015}, period $\approx 5.2$\,yr
           \item Analysed by \citet{zhu2020} $\Rightarrow$ test of our pipeline
           \item Bright: $g \approx 15.0$\,mag
         \end{itemize}
@@ -348,23 +348,33 @@
 
 \begin{frame}{Models we compare}
   \centering
-  \begin{tabular}{@{}lll@{}}
+  \begin{tabular}{@{}lllc@{}}
     \toprule
-    Model & Mean & Covariance \\
+    Model & Mean & Covariance & Parameters \\
     \midrule
-    DRW              & $m$     & white + red, $\gamma = 1$ \\
-    DRW + sine       & $m + s(t)$ & white + red, $\gamma = 1$ \\
-    Red noise        & $m$     & white + red, $\gamma$ free \\
-    Red noise + sine & $m + s(t)$ & white + red \\
-    Red noise $\times$ QPO & $m$ & white + red $\times \cos$ \\
+    DRW                           & $m$        & white + red, $\gamma = 1$  & 2 \\
+    DRW + sine                    & $m + s(t)$ & white + red, $\gamma = 1$  & 5 \\
+    Red noise                     & $m$        & white + red, $\gamma$ free & 3 \\
+    Red noise + sine              & $m + s(t)$ & white + red, $\gamma$ free & 6 \\
+    Red noise $\times$ QPO        & $m$        & white + red $\times \cos$  & 4 \\
+    Red noise $\times$ QPO + sine & $m + s(t)$ & white + red $\times \cos$  & 7 \\
     \bottomrule
+  \end{tabular}\\[4pt]
+  {\scriptsize\color{Muted}Parameters: shared noise and signal parameters; in addition $m$ and $\nu$ for every data set.}
+
+  \vspace{0.4cm}
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \citet{foustoul2025}: & DRW + sine vs.\ DRW \\
+    \citet{zhu2020}:      & every model vs.\ red noise
   \end{tabular}
 \end{frame}
 
 \begin{frame}{Prior predictive check}
   \centering
-  \researchfigure{presentation/figures/prior_predictive_QNZ3_54_all_red.pdf}{5.2cm}\\[2pt]
-  {\scriptsize\color{Muted}1000 data sets simulated from the prior at the observation times of QNZ3\_54; peak searched in 1.4--6.8\,yr.}
+  \researchfigure{presentation/figures/prior_predictive_QNZ3_54_all_red.pdf}{4.9cm}\\[2pt]
+  {\scriptsize\color{Muted}1000 data sets simulated from the prior at the observation times of QNZ3\_54.\\
+  Test statistics: standard deviation and highest Lomb--Scargle peak in 1.4--6.8\,yr (how well a sine fits each trial period).}
   \vfill
   \small The data are typical for the prior: 35\,\% of the simulations scatter more, 34\,\% have a higher peak.
 \end{frame}
@@ -482,20 +492,21 @@
   \begin{itemize}
     \setlength{\itemsep}{0.15em}
     \item Same light curve, priors and sampler (their $m$, $\nu$ fixed): agreement within 0.2
-    \item Our CRTS data (414 exposures, 2005--2016) with its own $\nu$ per telescope:
+    \item Our CRTS data (413 exposures, 2005--2016) with its own $\nu$ per telescope:
           sine evidence drops from 9 to 4, a quasi-periodic signal fits best
     \item Adding Gaia DR4 + ZTF: sine $-0.4$, QPO $+1.2$
   \end{itemize}
 \end{frame}
 
-\begin{frame}{QNZ3\_54: second-strongest candidate of \citet{foustoul2025}}
+\begin{frame}{QNZ3\_54: a sine fits well by eye}
   \centering
   \researchfigure{presentation/figures/lc_QNZ3_54_all_red_sine.pdf}{5.3cm}\\[2pt]
   {\scriptsize\color{Muted}Maximum-likelihood fit of red noise + sine; surveys shifted to the ZTF system by their fitted offsets $m$.}
   \vfill
   \footnotesize
-  \textbf{Foustoul et al.:} $\ln R = 1.25$, $P = 4.8$\,yr \hfill
-  \textbf{Our data:} 466 ZTF + 79 Gaia + 411 CRTS points, 20.4\,yr
+  \small
+  \textbf{Best fit:} $T_0 = 4.4$\,yr, $A = 0.14$\,mag (Foustoul et al.: 4.8\,yr) \hfill
+  \textbf{But is the sine really needed?}
 \end{frame}
 
 \begin{frame}{QNZ3\_54: the evidence depends on noise model and data}
@@ -508,6 +519,7 @@
     DRW + sine vs.\ DRW             & \textbf{+2.40} & +0.87 & \textbf{+1.92} & +0.15 \\
     Red noise + sine vs.\ red noise & +1.76          & $-0.03$ & $-0.31$      & $-0.92$ \\
     DRW vs.\ red noise              & $-0.82$        & $-1.70$ & $-2.41$      & $-2.56$ \\
+    Red $\times$ QPO vs.\ red noise  & +1.66          & +2.52   & $-1.64$      & $-3.70$ \\
     \midrule
     $\gamma$ (red noise)            & 1.60 & 1.40 & 1.48 & 1.37 \\
     \bottomrule
@@ -584,19 +596,20 @@
 \begin{frame}{Conclusions and outlook}
   \begin{itemize}
     \setlength{\itemsep}{0.3em}
-    \item Our pipeline reproduces the Bayes factors of \citet{zhu2020} for PG\,1302$-$102
+    \item PG\,1302$-$102: our pipeline reproduces \citet{zhu2020}; with a noise scale per CRTS telescope the sine evidence drops from $\ln B \approx 9$ to 4, and a QPO fits best
     \item Periodic signals in Foustoul's top candidates appear only with a DRW noise model or a shorter baseline
     \item With a free red-noise slope and 20\,yr of ZTF + Gaia DR4 + CRTS: no evidence for a sine
     \item Consistent with \citet{elbadry2025}: Gaia-selected periodic AGN fail to predict ZTF
   \end{itemize}
   \vspace{0.2cm}
-  \textbf{Outlook:} all 36 candidates; red-noise simulations for false-alarm rates; QPO models for PG\,1302$-$102
+  \textbf{Outlook:} all 36 candidates; red-noise simulations for false-alarm rates; PG\,1302$-$102 with all surveys unbinned
   \vfill
   {\large\bfseries\color{AstroCyan}Thank you! \qquad Questions?}
 \end{frame}
 
-\begin{frame}[allowframebreaks]{References}
-  \footnotesize
+\begin{frame}{References}
+  \scriptsize
+  \setlength{\bibsep}{2pt}
   \bibliographystyle{plainnat}
   \bibliography{presentation/references}
 \end{frame}
@@ -621,7 +634,7 @@
     CRTS source & Exposures & Quoted error & Scatter within a night \\
     \midrule
     1009070015357 & 326 & 0.058 mag & 0.013 mag \ ($\nu \approx 0.22$) \\
-    2010179006026 &  88 & 0.013 mag & 0.015 mag \ ($\nu \approx 1.1$) \\
+    2010179006026 &  87 & 0.013 mag & 0.015 mag \ ($\nu \approx 1.1$) \\
     \bottomrule
   \end{tabular}
   \vspace{0.15cm}
@@ -664,17 +677,6 @@
   \end{tabular}\\[4pt]
   {\scriptsize\color{Muted}$^{*}$ rms $= \sqrt{\hat\sigma^2\tau_0/2}$; the lower edge is about the photometric precision.
   PG\,1302$-$102 and the top-6 table use $\mathcal{U}(-12, 0)$ as \citet{zhu2020}; for QNZ3\_54 this changes $\ln B$ by $\lesssim 0.5$.}
-\end{frame}
-
-\begin{frame}{Todos}
-
-\begin{itemize}
-    \item Warum diese Priors?
-    \item Überlagerung von corner plots
-    \item Table 3 aus zhu thrane
-    \item Was ist Lomb-Scargle periodogram
-\end{itemize}
-    
 \end{frame}
 
 \end{document}
