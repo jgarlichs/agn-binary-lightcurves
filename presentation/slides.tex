@@ -622,31 +622,6 @@
   \researchfigure{presentation/figures/kernel_examples.pdf}{6.2cm}
 \end{frame}
 
-\begin{frame}{Backup: CRTS telescopes and binning}
-  \small
-  \begin{itemize}
-    \setlength{\itemsep}{0.2em}
-    \item One quasar can have several CRTS source IDs, one per Catalina telescope (9 of our 36 candidates have two)
-    \item Their error bars are calibrated differently, e.g.\ PG\,1302$-$102:
-  \end{itemize}
-  \vspace{0.1cm}
-  \centering
-  \begin{tabular}{@{}lccc@{}}
-    \toprule
-    CRTS source & Exposures & Quoted error & Scatter within a night \\
-    \midrule
-    1009070015357 & 326 & 0.058 mag & 0.013 mag \ ($\nu \approx 0.22$) \\
-    2010179006026 &  87 & 0.013 mag & 0.015 mag \ ($\nu \approx 1.1$) \\
-    \bottomrule
-  \end{tabular}
-  \vspace{0.15cm}
-  \begin{itemize}
-    \setlength{\itemsep}{0.2em}
-    \item A single $\nu$ for both cannot fit $\Rightarrow$ own offset $m$ and noise scale $\nu$ per telescope
-    \item We fit single exposures like \citet{zhu2020} (who use one $\nu$ for both telescopes)
-    \item \citet{foustoul2025} use nightly means; for their top 6 this gives similar $\ln B$
-  \end{itemize}
-\end{frame}
 
 \begin{frame}{Backup: seed test and white-noise scaling}
   \centering
@@ -674,7 +649,7 @@
     \midrule
     $m$ (per data set)          & $\mathcal{U}(\tilde m - 1,\ \tilde m + 1)$ & $\tilde m$: median magnitude \\
     $\nu$ (per data set)        & $\mathcal{U}(0.1,\ 2)$ & scales the quoted errors \\
-    $\ln \hat\sigma^2$          & $\mathcal{U}(-6,\ 0)$ & rms 0.035--0.7\,mag at $\tau_0 = 1$\,yr$^{*}$ \\
+    $\ln \hat\sigma^2$          & $\mathcal{U}(-6,\ 0)$ &  \\
     $\ln (\tau_0/\text{yr})$    & $\mathcal{U}(-4,\ 4)$ & $\tau_0$ = 7\,d -- 55\,yr \\
     $\gamma$                    & $\mathcal{U}(0.05,\ 2)$ & $\gamma = 1$: DRW \\
     $A$                         & $\mathcal{U}(0,\ 0.5)$\,mag & \\
@@ -682,8 +657,6 @@
     $T_0$, $T_q$                & $\mathcal{U}(0.3,\ 10)$\,yr & \\
     \bottomrule
   \end{tabular}\\[4pt]
-  {\scriptsize\color{Muted}$^{*}$ rms $= \sqrt{\hat\sigma^2\tau_0/2}$; the lower edge is about the photometric precision.
-  PG\,1302$-$102 and the top-6 table use $\mathcal{U}(-12, 0)$ as \citet{zhu2020}; for QNZ3\_54 this changes $\ln B$ by $\lesssim 0.5$.}
 \end{frame}
 
 \end{document}
