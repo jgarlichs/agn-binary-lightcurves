@@ -21,9 +21,9 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 LIGHTCURVE_PATH = SCRIPT_DIR.parent / "data" / "lightcurves" / "ztf"
 RESULTS_PATH = SCRIPT_DIR.parent / "data" / "results"
 
-OBJECTS = ["J141425+171811", "QNZ3_54", "J133654+171040", "J122616+504205", "J092911+203708", "J152157+181018"] # list of objects to analyse (None if all)
+OBJECTS = ["QNZ3_54"] # list of objects to analyse (None if all)
 
-MODELS = ["red", "red_sine", "drw", "drw_sine", "red_qpo", "red_qpo_sine"]  # list of models used
+MODELS = ["red", "red_sine", "drw", "drw_sine", "red_qpo"]  # list of models used
 
 # data combinations (surveys, bands) to fit; tuples so they can be part of a dict key
 # keep ZTF first (reference system) and the order ztf -> gaia_dr4 -> crts (sets the result folder name)

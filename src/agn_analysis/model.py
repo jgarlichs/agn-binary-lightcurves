@@ -7,7 +7,7 @@ MODELS = ("red", "red_sine", "red_qpo", "drw", "drw_sine", "red_qpo_sine", "drw_
 
 PRIOR_RANGES = {
     "nu": (0.1, 2.0),
-    "log_sigmahat2": (-12.0, 0.0),
+    "log_sigmahat2": (-6.0, 0.0),
     "log_tau0": (-4.0, 4.0),
     "gamma": (0.05, 2.0),
     "A": (0.0, 0.5),
