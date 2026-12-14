@@ -220,7 +220,7 @@
         \begin{itemize}
           \item Second-strongest candidate of \citet{foustoul2025}
           \item $\ln R = 1.25$, \ claimed period 4.8\,yr
-          \item Faint: $g \approx 18.8$\,mag
+          %\item Faint: $g \approx 18.8$\,mag
         \end{itemize}
       \end{block}
     \end{column}
@@ -230,7 +230,7 @@
         \begin{itemize}
           \item One of the best-known SMBHB candidates \citep{graham2015}, period $\approx 5.2$\,yr
           \item Analysed by \citet{zhu2020} $\Rightarrow$ test of our pipeline
-          \item Bright: $g \approx 15.0$\,mag
+          %\item Bright: $g \approx 15.0$\,mag
         \end{itemize}
       \end{block}
     \end{column}
@@ -241,7 +241,7 @@
   \small
   \centering
   \begin{tabular}{@{}llccccc@{}}
-    \toprule
+    %\toprule
              &      &       & \multicolumn{2}{c}{QNZ3\_54} & \multicolumn{2}{c}{PG\,1302$-$102} \\
     \cmidrule(lr){4-5}\cmidrule(lr){6-7}
     Survey   & Band & Years & Points & Error & Points & Error \\
@@ -256,28 +256,28 @@
   {\scriptsize\color{Muted}Error: median quoted error in mag. CRTS: single exposures, $\sim$4 per night. $^{*}$ two CRTS telescopes.}
 
   \vspace{0.1cm}
-  \begin{columns}[T,onlytextwidth]
-    \footnotesize
-    \begin{column}{0.48\textwidth}
-      \textbf{Baseline}
-      \begin{itemize}
-        \setlength{\itemsep}{0.1em}
-        \item ZTF alone: 7.4\,yr $\Rightarrow$ $\sim$1.5 cycles of 5\,yr
-        \item Gaia DR4 bridges the CRTS--ZTF gap
-        \item All three: 20\,yr $\Rightarrow$ $\sim$4 cycles
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \textbf{Preparation}
-      \begin{itemize}
-        \setlength{\itemsep}{0.1em}
-        \item ZTF: one source ID, flagged epochs removed
-        \item CRTS: blends removed, single exposures
-        \item $5\sigma$ clipping vs.\ a 30-day running median
-        \item Own offset $m$ and noise scale $\nu$ per survey \emph{and} CRTS telescope
-      \end{itemize}
-    \end{column}
-  \end{columns}
+  %\begin{columns}[T,onlytextwidth]
+  %  \footnotesize
+  %  \begin{column}{0.48\textwidth}
+  %    \textbf{Baseline}
+  %    \begin{itemize}
+  %      \setlength{\itemsep}{0.1em}
+  %      \item ZTF alone: 7.4\,yr $\Rightarrow$ $\sim$1.5 cycles of 5\,yr
+  %      \item Gaia DR4 bridges the CRTS--ZTF gap
+  %      \item All three: 20\,yr $\Rightarrow$ $\sim$4 cycles
+  %    \end{itemize}
+  %  \end{column}
+  %  \begin{column}{0.48\textwidth}
+  %    \textbf{Preparation}
+  %    \begin{itemize}
+  %      \setlength{\itemsep}{0.1em}
+  %      \item ZTF: one source ID, flagged epochs removed
+  %      \item CRTS: blends removed, single exposures
+  %      \item $5\sigma$ clipping vs.\ a 30-day running median
+  %      \item Own offset $m$ and noise scale $\nu$ per survey \emph{and} CRTS telescope
+  %    \end{itemize}
+  %  \end{column}
+  %\end{columns}
 \end{frame}
 
 \section{Bayesian Model Comparison}
@@ -318,21 +318,22 @@
   \vfill
   \begin{block}{Uncertainty of $\ln B$}
     \small
-    Error $\pm 0.1$--$0.2$ per $\ln Z$; $\ln B$ varies by up to $0.4$ between seeds
-    $\Rightarrow$ only $|\ln B| \gtrsim 1$ counts
+    Error $\pm 0.1$--$0.2$ per $\ln Z$, $\ln B$ varies by up to $0.4$ between seeds
   \end{block}
 \end{frame}
 
 \begin{frame}{Nested sampling}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.53\textwidth}
+    \begin{column}{0.5\textwidth}
       \small
       Evidence as a 1D integral over the prior volume $X$:
       \[
         Z = \int \mathcal{L}(\mathbf{d}\,|\,\bm\theta)\,\pi(\bm\theta)\,\mathrm{d}\bm\theta
-          = \int_0^1 \mathcal{L}(X)\,\mathrm{d}X
+          = \int_0^1 \mathcal{L}(X)\,\mathrm{d}X.
       \]
       \vspace{-0.35cm}
+    \end{column}
+    \begin{column}{0.5\textwidth}
       \begin{enumerate}
         \setlength{\itemsep}{0.15em}
         \item Draw $N$ \emph{live points} from the prior \citep{skilling2006}
@@ -342,26 +343,26 @@
         \item $Z \approx \sum_i \mathcal{L}_i\,\Delta X_i$; \ posterior weights $\mathcal{L}_i \Delta X_i / Z$
       \end{enumerate}
     \end{column}
-    \begin{column}{0.43\textwidth}
-      \centering
-      \begin{tikzpicture}[x=4.9cm,y=2.3cm]
-        \foreach \xa/\xb in {1/0.607,0.607/0.368,0.368/0.223,0.223/0.135,0.135/0.082,0.082/0.050} {
-          \pgfmathsetmacro{\h}{exp(-3.2*sqrt(\xa))}
-          \fill[AstroCyan!18] (\xb,0) rectangle (\xa,\h);
-          \draw[AstroCyan!60,line width=0.4pt] (\xb,0) rectangle (\xa,\h);
-        }
-        \draw[SpaceNavy,line width=1.1pt,domain=0.004:1,samples=120,smooth]
-          plot (\x,{exp(-3.2*sqrt(\x))});
-        \draw[-{Stealth[length=2mm]},Ink] (0,0) -- (1.07,0);
-        \draw[-{Stealth[length=2mm]},Ink] (0,0) -- (0,1.08) node[right,font=\scriptsize] {$\mathcal{L}(X)$};
-        \node[below,font=\scriptsize] at (0,0) {0};
-        \node[below,font=\scriptsize] at (1,0) {1};
-        \node[below,font=\scriptsize] at (0.5,0) {prior volume $X$};
-        \draw[-{Stealth[length=1.6mm]},StarGold!90!black,line width=0.9pt]
-          (0.80,0.32) -- (0.45,0.32) node[midway,above,font=\scriptsize,text=Ink] {shrinks};
-      \end{tikzpicture}\\[2pt]
-      {\scriptsize\color{Muted}Each removed point adds one strip $\mathcal{L}_i\,\Delta X_i$ to $Z$.}
-    \end{column}
+    %\begin{column}{0.43\textwidth}
+    %  \centering
+    %  \begin{tikzpicture}[x=4.9cm,y=2.3cm]
+    %    \foreach \xa/\xb in {1/0.607,0.607/0.368,0.368/0.223,0.223/0.135,0.135/0.082,0.082/0.050} {
+    %      \pgfmathsetmacro{\h}{exp(-3.2*sqrt(\xa))}
+    %      \fill[AstroCyan!18] (\xb,0) rectangle (\xa,\h);
+    %      \draw[AstroCyan!60,line width=0.4pt] (\xb,0) rectangle (\xa,\h);
+    %    }
+    %    \draw[SpaceNavy,line width=1.1pt,domain=0.004:1,samples=120,smooth]
+    %      plot (\x,{exp(-3.2*sqrt(\x))});
+    %    \draw[-{Stealth[length=2mm]},Ink] (0,0) -- (1.07,0);
+    %    \draw[-{Stealth[length=2mm]},Ink] (0,0) -- (0,1.08) node[right,font=\scriptsize] {$\mathcal{L}(X)$};
+    %    \node[below,font=\scriptsize] at (0,0) {0};
+    %    \node[below,font=\scriptsize] at (1,0) {1};
+    %    \node[below,font=\scriptsize] at (0.5,0) {prior volume $X$};
+    %    \draw[-{Stealth[length=1.6mm]},StarGold!90!black,line width=0.9pt]
+    %      (0.80,0.32) -- (0.45,0.32) node[midway,above,font=\scriptsize,text=Ink] {shrinks};
+    %  \end{tikzpicture}\\[2pt]
+    %  {\scriptsize\color{Muted}Each removed point adds one strip $\mathcal{L}_i\,\Delta X_i$ to $Z$.}
+    %\end{column}
   \end{columns}
   \vfill
   \begin{block}{Our setup}
@@ -452,19 +453,19 @@
 
   \vspace{0.4cm}
   \small
-  \begin{tabular}{@{}ll@{}}
-    \citet{foustoul2025}: & DRW + sine vs.\ DRW \\
-    \citet{zhu2020}:      & every model vs.\ red noise
-  \end{tabular}
+  %\begin{tabular}{@{}ll@{}}
+  %  \citet{foustoul2025}: & DRW + sine vs.\ DRW \\
+  %  \citet{zhu2020}:      & every model vs.\ red noise
+  %\end{tabular}
 \end{frame}
 
 \begin{frame}{Prior predictive check}
   \centering
-  \researchfigure{presentation/figures/prior_predictive_QNZ3_54_all_red.pdf}{4.9cm}\\[2pt]
-  {\scriptsize\color{Muted}1000 data sets simulated from the prior at the observation times of QNZ3\_54.\\
-  Test statistics: standard deviation and highest Lomb--Scargle peak in 1.4--6.8\,yr (how well a sine fits each trial period).}
-  \vfill
-  \small The data are typical for the prior: 35\,\% of the simulations scatter more, 34\,\% have a higher peak.
+  \researchfigure{presentation/figures/prior_predictive_QNZ3_54_all_red.pdf}{6.0cm}\\[2pt]
+  {\scriptsize\color{Muted}1000 data sets simulated from the prior at the observation times of QNZ3\_54.\\}
+  %Test statistics: standard deviation and highest Lomb--Scargle peak in 1.4--6.8\,yr (how well a sine fits each trial period).}
+  %\vfill
+  %\small The data are typical for the prior: 35\,\% of the simulations scatter more, 34\,\% have a higher peak.
 \end{frame}
 
 \section{Results}
@@ -489,25 +490,27 @@
   {\scriptsize\color{Muted}CRTS only. Uncertainty of each $\ln B$: $\pm 0.2$--$0.3$.}
 
   \vspace{0.25cm}
-  \raggedright
-  \begin{itemize}
-    \setlength{\itemsep}{0.15em}
-    \item Same light curve, priors and sampler (their $m$, $\nu$ fixed): agreement within 0.2
-    \item Our CRTS data (413 exposures, 2005--2016) with its own $\nu$ per telescope:
-          sine evidence drops from 9 to 4, a quasi-periodic signal fits best
-    \item Adding Gaia DR4 + ZTF: sine $-0.4$, QPO $+1.2$
-  \end{itemize}
+  %\raggedright
+  %\begin{itemize}
+  %  \setlength{\itemsep}{0.15em}
+    %\item Same light curve, priors and sampler (their $m$, $\nu$ fixed): agreement within 0.2
+    %\item Our CRTS data (413 exposures, 2005--2016) with its own $\nu$ per telescope:
+    %      sine evidence drops from 9 to 4, a quasi-periodic signal fits best
+  %  \item Adding Gaia DR4 + ZTF: sine $-0.4$, QPO $+1.2$
+  %\end{itemize}
+
+  Adding Gaia DR4 + ZTF: sine $-0.4$, QPO $+1.2$.
 \end{frame}
 
 \begin{frame}{QNZ3\_54: a sine fits well by eye}
   \centering
-  \researchfigure{presentation/figures/lc_QNZ3_54_all_red_sine.pdf}{5.4cm}\\[2pt]
+  \researchfigure{presentation/figures/lc_QNZ3_54_all_red_sine.pdf}{6.0cm}\\[2pt]
   {\scriptsize\color{Muted}Lines: maximum-likelihood fit. Bands: 68\,\% / 95\,\% posterior credible intervals. Bottom: (data $-$ fit)$/\nu\sigma$.}
   \vfill
   \small
-  \textbf{Best fit:} $T_0 = 4.4$\,yr, $A = 0.14$\,mag (Foustoul et al.: 4.8\,yr) \hfill
+  %\textbf{Best fit:} $T_0 = 4.4$\,yr, $A = 0.14$\,mag (Foustoul et al.: 4.8\,yr) \hfill
   \textbf{But is the sine really needed?}\\[2pt]
-  {\footnotesize\color{Muted}Posterior (68\,\%): $T_0 = 4.2$--$8.7$\,yr, $A = 0.03$--$0.15$\,mag}
+  %{\footnotesize\color{Muted}Posterior (68\,\%): $T_0 = 4.2$--$8.7$\,yr, $A = 0.03$--$0.15$\,mag}
 \end{frame}
 
 \begin{frame}{QNZ3\_54: the evidence depends on noise model and data}
@@ -528,42 +531,42 @@
   \end{tabular}\\[2pt]
   {\scriptsize\color{Muted}Uncertainty of each $\ln B$: $\pm 0.2$. DR4: Gaia DR4. Prior $\ln\hat\sigma^2 \sim \mathcal{U}(-6, 0)$.}
 
-  \vspace{0.3cm}
-  \raggedright
-  \begin{itemize}
-    \setlength{\itemsep}{0.2em}
-    \item In Foustoul's setup (DRW, ZTF + CRTS) we find their signal: $\ln B = +1.9$
-    \item But $\gamma \approx 1.4$: the DRW ($\gamma = 1$) is disfavoured, and with free $\gamma$ the sine is not needed
-    \item Gaia DR4 fills the gap between CRTS and ZTF: even with DRW, $\ln B \approx 0$
-  \end{itemize}
+  %\vspace{0.3cm}
+  %\raggedright
+  %\begin{itemize}
+  %  \setlength{\itemsep}{0.2em}
+  %  \item In Foustoul's setup (DRW, ZTF + CRTS) we find their signal: $\ln B = +1.9$
+  %  \item But $\gamma \approx 1.4$: the DRW ($\gamma = 1$) is disfavoured, and with free $%\gamma$ the sine is not needed
+  %  \item Gaia DR4 fills the gap between CRTS and ZTF: even with DRW, $\ln B \approx 0$
+  %\end{itemize}
 \end{frame}
 
 \begin{frame}{QNZ3\_54: posteriors of amplitude and period}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \centering
-      \researchfigure{presentation/figures/corner_QNZ3_54_configs_drw_sine.pdf}{5.2cm}
+      \researchfigure{presentation/figures/corner_QNZ3_54_configs_drw_sine.pdf}{6.0cm}
     \end{column}
     \begin{column}{0.48\textwidth}
       \centering
-      \researchfigure{presentation/figures/corner_QNZ3_54_configs_red_sine.pdf}{5.2cm}
+      \researchfigure{presentation/figures/corner_QNZ3_54_configs_red_sine.pdf}{6.0cm}
     \end{column}
   \end{columns}
-  \vfill
-  \small
-  \begin{itemize}
-    \setlength{\itemsep}{0.1em}
-    \item DRW: sharp period of 4.2--4.4\,yr in every data set, but $A$ shrinks from 0.17 to 0.11\,mag
-    \item Red noise: with all data the period spreads out (68\,\%: 4.2--8.7\,yr) and $A \to 0.08$\,mag
-  \end{itemize}
+  %\vfill
+  %\small
+  %\begin{itemize}
+  %  \setlength{\itemsep}{0.1em}
+  %  \item DRW: sharp period of 4.2--4.4\,yr in every data set, but $A$ shrinks from 0.17 to 0.11\,mag
+  %  \item Red noise: with all data the period spreads out (68\,\%: 4.2--8.7\,yr) and $A \to 0.08$\,mag
+  %\end{itemize}
 \end{frame}
 
 \begin{frame}{Posterior predictive: red noise reproduces the peak}
   \centering
-  \researchfigure{presentation/figures/posterior_predictive_QNZ3_54_all_red.pdf}{5.2cm}\\[2pt]
+  \researchfigure{presentation/figures/posterior_predictive_QNZ3_54_all_red.pdf}{6.0cm}\\[2pt]
   {\scriptsize\color{Muted}Simulated from the posterior of the red-noise model without sine.}
   \vfill
-  \small 82\,\% of the red-noise simulations reach the 4.4-yr peak of the data $\Rightarrow$ no sine needed.
+  %\small 82\,\% of the red-noise simulations reach the 4.4-yr peak of the data $\Rightarrow$ no sine needed.
 \end{frame}
 
 \begin{frame}{Same pattern for the top 6 of \citet{foustoul2025}}
@@ -585,13 +588,13 @@
   \end{tabular}\\[2pt]
   {\scriptsize\color{Muted}All data: ZTF + Gaia DR4 + CRTS. Uncertainty of each $\ln B$: $\pm 0.25$. Prior $\ln\hat\sigma^2 \sim \mathcal{U}(-12, 0)$.}
 
-  \vspace{0.3cm}
-  \raggedright
-  \begin{itemize}
-    \setlength{\itemsep}{0.15em}
-    \item Signals appear only with a DRW noise model or without Gaia DR4
-    \item With all data, no candidate reaches $\ln B > 0.5$
-  \end{itemize}
+  %\vspace{0.3cm}
+  %\raggedright
+  %\begin{itemize}
+  %  \setlength{\itemsep}{0.15em}
+  %  \item Signals appear only with a DRW noise model or without Gaia DR4
+  %  \item With all data, no candidate reaches $\ln B > 0.5$
+  %\end{itemize}
 \end{frame}
 
 \section{Conclusions}
