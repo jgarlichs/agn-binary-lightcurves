@@ -623,6 +623,36 @@
 \end{frame}
 
 \appendix
+
+\begin{frame}{PG\,1302$-$102: does our pipeline reproduce \citet{zhu2020}?}
+  \centering
+  \small
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    $\ln B$ vs.\ red noise & \citet{zhu2020} & Our pipeline, & Our pipeline, \\
+                           & (their Table 3) & their data    & our CRTS data \\
+    \midrule
+    Red noise + sine          & 9.1 & 8.9 & 3.7 \\
+    DRW                       & 1.3 & 1.1 & 1.6 \\
+    DRW + sine                & 6.1 & 6.1 & 3.8 \\
+    Red noise $\times$ QPO        & 9.3 & 9.3 & \textbf{6.3} \\
+    Red noise $\times$ QPO + sine & 9.2 & 9.3 & 5.5 \\
+    \bottomrule
+  \end{tabular}\\[2pt]
+  {\scriptsize\color{Muted}CRTS only. Uncertainty of each $\ln B$: $\pm 0.2$--$0.3$.}
+
+  \vspace{0.25cm}
+
+  Our pipeline is implemented correctly!
+\end{frame}
+
+\begin{frame}{QNZ3\_54: red model fit}
+  \centering
+  \researchfigure{presentation/figures/lc_QNZ3_54_all_red.pdf}{6.0cm}\\[2pt]
+  {\scriptsize\color{Muted}Lines: maximum-likelihood fit. Bands: 68\,\% / 95\,\% posterior credible intervals. Bottom: (data $-$ fit)$/\nu\sigma$.}
+  \vfill
+  \small
+\end{frame}
 \begin{frame}{Backup: GP kernels}
   \centering
   \researchfigure{presentation/figures/kernel_examples.pdf}{6.2cm}
